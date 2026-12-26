@@ -23,34 +23,38 @@ export default function ResetPasswordScreen({ onDone }) {
 
   return (
     <div>
-      <div className="text-[17px] font-semibold text-stone-900 mb-1">Set a new password</div>
-      <div className="text-[12.5px] text-stone-400 mb-4">MyHome OS</div>
+      <div className="mb-6">
+        <div className="text-[20px] font-bold" style={{ color: PRIMARY }}>Set a new password</div>
+        <div className="text-[13.5px] text-stone-500 mt-1">Choose a password you haven't used before.</div>
+      </div>
 
+      <label className="block text-[12px] font-semibold text-stone-600 mb-1.5">New password</label>
       <input
         value={password}
         onChange={(e) => setPassword(e.target.value)}
-        placeholder="New password"
+        placeholder="••••••••"
         type="password"
         autoComplete="new-password"
-        className="w-full mb-2 px-3 py-2 rounded-lg text-[13.5px]"
-        style={{ border: "1px solid #E0E8D3" }}
+        className="w-full mb-3.5 px-3.5 py-2.5 rounded-[10px] text-[14px]"
+        style={{ border: "1px solid #E0E8D3", background: "#F5F8F0" }}
       />
+      <label className="block text-[12px] font-semibold text-stone-600 mb-1.5">Confirm new password</label>
       <input
         value={confirm}
         onChange={(e) => setConfirm(e.target.value)}
-        placeholder="Confirm new password"
+        placeholder="••••••••"
         type="password"
         autoComplete="new-password"
-        className="w-full mb-3 px-3 py-2 rounded-lg text-[13.5px]"
-        style={{ border: "1px solid #E0E8D3" }}
+        className="w-full mb-3 px-3.5 py-2.5 rounded-[10px] text-[14px]"
+        style={{ border: "1px solid #E0E8D3", background: "#F5F8F0" }}
       />
 
-      {error && <div className="text-[12px] mb-2" style={{ color: STATUS_COLOR.red }}>{error}</div>}
+      {error && <div className="text-[12.5px] mb-3" style={{ color: STATUS_COLOR.red }}>{error}</div>}
 
       <button
         onClick={handleSubmit}
         disabled={loading}
-        className="w-full py-2.5 rounded-lg text-[13.5px] font-semibold"
+        className="w-full py-3 rounded-[10px] text-[14px] font-bold"
         style={{ background: PRIMARY, color: "white", opacity: loading ? 0.6 : 1 }}
       >
         {loading ? "Saving..." : "Save new password"}
