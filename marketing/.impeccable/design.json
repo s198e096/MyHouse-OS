@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-26T00:00:00.000Z",
+  "title": "Design System: MyHouse OS Marketing Site",
+  "extensions": {
+    "colorMeta": {
+      "moss": { "role": "primary", "displayName": "Moss", "canonical": "#16240f", "tonalRamp": ["#0c1409", "#16240f", "#1d3014", "#2a441e", "#3c5f2b", "#6f8f58", "#a9c687", "#e1f0d5"] },
+      "moss-soft": { "role": "primary", "displayName": "Moss Soft", "canonical": "#1d3014" },
+      "linen": { "role": "neutral", "displayName": "Linen", "canonical": "#f5f8f0", "tonalRamp": ["#2a2e22", "#51604a", "#8a9c7c", "#b7c7a9", "#d3ecbc", "#eef2e5", "#f5f8f0", "#ffffff"] },
+      "linen-dim": { "role": "neutral", "displayName": "Linen Dim", "canonical": "#eef2e5" },
+      "paper": { "role": "neutral", "displayName": "Paper", "canonical": "#ffffff" },
+      "sage": { "role": "tertiary", "displayName": "Sage", "canonical": "#bee1a5" },
+      "sage-light": { "role": "tertiary", "displayName": "Sage Light", "canonical": "#d3ecbc" },
+      "spark": { "role": "secondary", "displayName": "Spark", "canonical": "#f3ea6b", "tonalRamp": ["#5b5313", "#897c1d", "#b6a627", "#dcc940", "#f3ea6b", "#f6ee88", "#f9f4ab", "#fdfbd8"] },
+      "ink-muted": { "role": "neutral", "displayName": "Ink Muted", "canonical": "#51604a" },
+      "ink-soft": { "role": "neutral", "displayName": "Ink Soft", "canonical": "#55644d" },
+      "on-moss-muted": { "role": "neutral", "displayName": "On-Moss Muted", "canonical": "#b7c7a9" },
+      "on-moss-soft": { "role": "neutral", "displayName": "On-Moss Soft", "canonical": "#8a9c7c" },
+      "good": { "role": "status", "displayName": "Good", "canonical": "#2d5f37" },
+      "good-bg": { "role": "status", "displayName": "Good tint", "canonical": "#e1f0d5" },
+      "warn": { "role": "status", "displayName": "Warn", "canonical": "#7a5c16" },
+      "warn-bg": { "role": "status", "displayName": "Warn tint", "canonical": "#f7ecc9" },
+      "bad": { "role": "status", "displayName": "Bad", "canonical": "#a4432f" },
+      "bad-bg": { "role": "status", "displayName": "Bad tint", "canonical": "#f6dcd4" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Hero headline only." },
+      "headline": { "displayName": "Headline", "purpose": "Every section h2." },
+      "title": { "displayName": "Title", "purpose": "Mechanism entry h3s." },
+      "body": { "displayName": "Body", "purpose": "Running copy, default text." },
+      "label-mono": { "displayName": "Mono / Tabular", "purpose": "Dollar, date, count, and spec figures only, via .tnum." }
+    },
+    "shadows": [
+      { "name": "shadow-card", "value": "0 20px 45px -28px rgba(22,36,15,.35)", "purpose": "General-purpose ambient lift: plan cards, scatter cards, entry-art panels, showcase frames, mobile nav drawer." },
+      { "name": "shadow-tight", "value": "0 10px 22px -16px rgba(22,36,15,.3)", "purpose": "Smaller-throw lift: default plan card, primary-button hover." },
+      { "name": "shadow-nav", "value": "0 1px 0 rgba(22,36,15,.08)", "purpose": "Sticky nav hairline edge." },
+      { "name": "capture-card-shadow", "value": "0 30px 60px -24px rgba(0,0,0,.45)", "purpose": "Hero capture card only; neutral-black, deeper than the moss-tinted vocabulary, to separate it from the moss hero band." },
+      { "name": "inset-hairline", "value": "inset 0 0 0 1px var(--rule)", "purpose": "Field-rows inside the capture card and receipt-scan mockup." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "The system's one easing curve: reveal-on-scroll and the capture-card scan/field-fill sequence." },
+      { "name": "reveal", "value": "opacity 0->1, translateY(16px)->0, 0.7s", "purpose": "Fade + rise on scroll, gated behind html.js; static and fully visible without JS; disabled under prefers-reduced-motion." },
+      { "name": "scan-sweep", "value": "translateY(-20%)->translateY(360%), 1.1s, one-shot", "purpose": "Hero capture-card photo-tile scan gradient, plays once on first scroll into view." },
+      { "name": "field-in", "value": "fade+rise with a brief spark-tinted background flash, staggered 0.14s per row", "purpose": "Hero capture-card field-rows filling in sequence after the scan sweep." }
+    ],
+    "breakpoints": [
+      { "name": "nav-collapse", "value": "860px" },
+      { "name": "section-collapse", "value": "760px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "btn-primary",
+      "description": "Spark-filled pill CTA; the page's only button carrying the reserved accent.",
+      "html": "<a class=\"ds-btn ds-btn--primary\" href=\"#\">Get started free</a>",
+      "css": ".ds-btn { display:inline-flex; align-items:center; gap:0.5rem; padding:0.85rem 1.5rem; border-radius:999px; font-family:'Geist',sans-serif; font-weight:600; font-size:0.98rem; letter-spacing:-0.01em; border:1px solid transparent; cursor:pointer; transition:transform 0.2s cubic-bezier(0.16,1,0.3,1), box-shadow 0.2s cubic-bezier(0.16,1,0.3,1); } .ds-btn--primary { background:#f3ea6b; color:#16240f; box-shadow:0 10px 22px -16px rgba(22,36,15,.3); } .ds-btn--primary:hover { transform:translateY(-1px); box-shadow:0 20px 45px -28px rgba(22,36,15,.35); } .ds-btn--primary:focus-visible { outline:2px solid #16240f; outline-offset:3px; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "btn-ghost",
+      "description": "Transparent secondary button; an --on-moss modifier adapts it for dark sections.",
+      "html": "<a class=\"ds-btn ds-btn--ghost\" href=\"#\">See it capture your home</a>",
+      "css": ".ds-btn--ghost { background:transparent; color:#16240f; border-color:rgba(22,36,15,0.22); } .ds-btn--ghost:hover { border-color:#16240f; transform:translateY(-1px); } .ds-btn--ghost:focus-visible { outline:2px solid #16240f; outline-offset:3px; }"
+    },
+    {
+      "name": "Spark Chip",
+      "kind": "chip",
+      "refersTo": "chip-spark",
+      "description": "The 'Captured by AI' micro-label; the accent's second and only other sanctioned use.",
+      "html": "<span class=\"ds-chip ds-chip--spark\">Captured by AI</span>",
+      "css": ".ds-chip { display:inline-flex; align-items:center; gap:0.35rem; padding:0.3rem 0.7rem; border-radius:999px; font-family:'Geist',sans-serif; font-size:0.78rem; font-weight:600; letter-spacing:0.01em; white-space:nowrap; } .ds-chip--spark { background:#f3ea6b; color:#16240f; }"
+    },
+    {
+      "name": "Status Chip",
+      "kind": "chip",
+      "refersTo": "chip-status",
+      "description": "Warranty/maintenance state label: ok/warn/bad text on its own tint background.",
+      "html": "<span class=\"ds-chip ds-chip--ok\">On track</span>",
+      "css": ".ds-chip--ok { background:#e1f0d5; color:#2d5f37; } .ds-chip--warn { background:#f7ecc9; color:#7a5c16; } .ds-chip--bad { background:#f6dcd4; color:#a4432f; }"
+    },
+    {
+      "name": "Field Row",
+      "kind": "custom",
+      "description": "Label/value row used inside the capture card and receipt-scan mockup; values render in tabular Geist Mono.",
+      "html": "<div class=\"ds-field-row\"><span>Warranty</span><span class=\"ds-tnum\">6 yrs (5.2 left)</span></div>",
+      "css": ".ds-field-row { display:flex; justify-content:space-between; gap:1rem; font-family:'Geist',sans-serif; font-size:0.88rem; padding:0.55rem 0.7rem; border-radius:8px; background:#fff; box-shadow:inset 0 0 0 1px rgba(22,36,15,0.1); } .ds-field-row span:first-child { color:#55644d; } .ds-field-row span:last-child { font-weight:600; } .ds-tnum { font-variant-numeric:tabular-nums; font-feature-settings:'tnum' 1; font-family:'Geist Mono',monospace; letter-spacing:-0.02em; white-space:nowrap; }"
+    },
+    {
+      "name": "Plan Card",
+      "kind": "card",
+      "refersTo": "plan-card",
+      "description": "Pricing tier card; --highlight variant adds a Moss outline and Spark bullet dots.",
+      "html": "<div class=\"ds-plan-card ds-plan-card--highlight\"><span class=\"ds-plan-card__name\">Paid</span><p>Higher limits, so you're not thinking about them.</p><ul class=\"ds-plan-card__list\"><li>More systems tracked</li></ul><a class=\"ds-btn ds-btn--primary\" href=\"#\">Compare plans</a></div>",
+      "css": ".ds-plan-card { background:#fff; border-radius:24px; padding:1.8rem; box-shadow:0 10px 22px -16px rgba(22,36,15,.3); display:flex; flex-direction:column; gap:1.4rem; font-family:'Geist',sans-serif; } .ds-plan-card--highlight { box-shadow:0 20px 45px -28px rgba(22,36,15,.35); outline:2px solid #16240f; } .ds-plan-card__name { display:block; font-size:0.85rem; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; color:#55644d; } .ds-plan-card__list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:0.7rem; font-size:0.92rem; } .ds-plan-card__list li { display:flex; align-items:baseline; gap:0.5rem; } .ds-plan-card__list li::before { content:''; width:6px; height:6px; border-radius:50%; background:#bee1a5; } .ds-plan-card--highlight .ds-plan-card__list li::before { background:#f3ea6b; }"
+    },
+    {
+      "name": "Chat Bubble",
+      "kind": "custom",
+      "description": "Two-party message mockup used inside mechanism entries and showcase frames.",
+      "html": "<div class=\"ds-chat\"><div class=\"ds-bubble ds-bubble--user\">When does the warranty end?</div><div class=\"ds-bubble ds-bubble--ai\">March 2030 — 5.2 years left.</div></div>",
+      "css": ".ds-chat { display:flex; flex-direction:column; gap:0.6rem; } .ds-bubble { max-width:85%; padding:0.7rem 0.95rem; border-radius:14px; font-family:'Geist',sans-serif; font-size:0.92rem; line-height:1.45; } .ds-bubble--user { align-self:flex-end; background:#16240f; color:#f5f8f0; border-bottom-right-radius:4px; } .ds-bubble--ai { align-self:flex-start; background:#eef2e5; color:#16240f; border-bottom-left-radius:4px; }"
+    },
+    {
+      "name": "Showcase Frame",
+      "kind": "custom",
+      "description": "Device-frame mockup chrome holding recreated product UI (dashboard, docs grid, chat); a documented exception to generic card-nesting review.",
+      "html": "<div class=\"ds-frame\"><div class=\"ds-frame__screen\"><div class=\"ds-frame__pad\">Screen content</div></div><div class=\"ds-frame__caption\">MyHouse OS &middot; Home dashboard, desktop web</div></div>",
+      "css": ".ds-frame__screen { background:#fff; border-radius:24px; box-shadow:0 20px 45px -28px rgba(22,36,15,.35); overflow:hidden; min-height:300px; } .ds-frame__pad { padding:1.2rem; } .ds-frame__caption { margin-top:0.8rem; font-family:'Geist',sans-serif; font-size:0.85rem; color:#55644d; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The category standard, at a Linear/Stripe craft bar",
+    "overview": "This build is not a bespoke visual world. It went through impeccable's direction-roll process twice — offered bespoke alternatives (\"Self-Filing Manual,\" \"Yard-Sale Tags\") on each pass — and the user explicitly chose the canon option: the conventional SaaS template (centered nav, split hero, feature rows, device-frame product mockups, two-column pricing), executed with named craft references of Linear and Stripe rather than reached for by default. The retired prior system (\"The Home Ledger\" — a cloth-bound ledger book with ink-stamp badges) is evidence of a world this build does not carry forward; nothing from it survives except the underlying brand color tokens (moss/sage/spark/linen), which are durable cross-platform brand commitments confirmed in PRODUCT.md, not an aesthetic choice this build made. The page commits its one accent color hard: a single full-bleed moss-toned band carries the hero, trust, and final-CTA sections at page scale, and Lichen Spark appears only on primary buttons and as the \"Captured by AI\" / capture-moment highlight — never as a general-purpose fill. Everything else is linen, white, or paper-neutral ground. Motion is a single authored grammar (fade + rise reveal-on-scroll) plus the hero's one signature interaction, not a library of scripted effects.",
+    "keyCharacteristics": [
+      "A category-standard SaaS layout (split hero, device-frame mockups, two-column pricing), not a bespoke world, chosen deliberately over rolled alternatives",
+      "One committed moss-toned band (hero, trust, final-CTA) against a linen/white/paper neutral ground everywhere else",
+      "Spark reserved for exactly two jobs: primary-button fills and \"Captured by AI\" / capture-state highlights",
+      "A self-hosted Geist / Geist Mono type system set to hit a named Linear/Stripe register, not a system-font default",
+      "One motion grammar (fade + rise reveal) plus the hero capture-card's scan/field-fill sequence, both gated behind html.js so no-JS visitors see static, fully-visible content"
+    ],
+    "rules": [
+      { "name": "The One Accent Rule", "body": "Spark fills exactly two things on this page — the primary CTA button and the \"Captured by AI\" chip/highlight — and nothing else. A new component reaching for Spark as a section background, card fill, or generic decoration is working outside this system, not extending it.", "section": "colors" }
+    ],
+    "dos": [
+      "Do keep Spark confined to primary-button fills and \"Captured by AI\" / capture-highlight moments; every other surface is linen, white, or paper neutral.",
+      "Do apply .tnum (Geist Mono, tabular numerals) to every dollar, date, count, and spec figure — never set a number in Geist proportional figures.",
+      "Do gate the reveal grammar and the capture-card's scan/field-fill sequence behind html.js, so no-JS visitors see fully static, fully visible content, and respect prefers-reduced-motion everywhere motion is authored.",
+      "Do treat the device-frame showcase mockups (mini-app, docs-grid, chat) as authentic product-UI chrome that may nest cards inside cards — that nesting is accepted craft, not drift to flatten."
+    ],
+    "donts": [
+      "Don't reintroduce ink-stamp/stamp-badge motifs, ledger-table row styling, the feTurbulence grain filter, or Special Elite/Arvo/Archivo type, or \"ledger\" copy — that world was explicitly retired with this build, not merely unused.",
+      "Don't add hard-offset, neobrutalist-style block shadows — every shadow in this system is a soft, diffuse ambient lift, and that distinction survived the prior world's retirement unchanged.",
+      "Don't use glyph icon fonts or kicker/eyebrow labels above headlines; this build uses inline SVG icons only and no section carries a kicker.",
+      "Don't treat the .capture-card__photo / .receipt-scan__photo icon-in-colored-box tiles as a finished pattern to replicate elsewhere — they are a known placeholder standing in for a real product photo, carried as a build limitation, not a sanctioned \"icon tile\" component.",
+      "Don't promote cost/reports/systems-list content back into headline material — PRODUCT.md's positioning decision keeps that content as supporting proof (showcase, trust section), not the page's leading claim."
+    ]
+  }
+}
