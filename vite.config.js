@@ -28,6 +28,17 @@ export default defineConfig({
       // regex can't anchor "$" right after ".html" - this page is always
       // reached with query params (client_id, redirect_uri, ...) attached.
       workbox: {
+        // Without this, Workbox's default navigateFallback picks the build's
+        // root-level index.html (the public marketing page) as the app
+        // shell for every navigation inside this SW's /app/ scope, since
+        // that's its convention for a single-entry SPA - `scope` only
+        // controls which URLs the service worker intercepts, not which
+        // cached document it falls back to. That silently broke every
+        // navigation into /app/ (e.g. "Get started" -> /app/?mode=signup):
+        // the URL changed but the landing page rendered again instead of
+        // the React app, since the service worker served the wrong cached
+        // HTML for the (query-string-bearing) navigation request.
+        navigateFallback: "/app/index.html",
         navigateFallbackDenylist: [/^\/mcp-login\.html/],
       },
       manifest: {
