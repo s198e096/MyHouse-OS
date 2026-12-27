@@ -697,12 +697,14 @@ export default function MyHouseOS() {
 
   if (passwordRecovery) {
     return (
-      <div className="app-shell">
-        <div
-          className="px-4 pb-4"
-          style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", overflowY: "auto", paddingTop: "calc(1.25rem + env(safe-area-inset-top))" }}
-        >
-          <ResetPasswordScreen onDone={() => setPasswordRecovery(false)} />
+      <div className="auth-shell">
+        <div className="auth-header">
+          <div className="web-rail-brand" style={{ padding: 0 }}>MyHouse OS</div>
+        </div>
+        <div className="auth-body">
+          <div className="auth-card">
+            <ResetPasswordScreen onDone={() => setPasswordRecovery(false)} />
+          </div>
         </div>
       </div>
     );
@@ -710,12 +712,14 @@ export default function MyHouseOS() {
 
   if (!session) {
     return (
-      <div className="app-shell">
-        <div
-          className="px-4 pb-4"
-          style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", overflowY: "auto", paddingTop: "calc(1.25rem + env(safe-area-inset-top))" }}
-        >
-          <AuthScreen />
+      <div className="auth-shell">
+        <div className="auth-header">
+          <div className="web-rail-brand" style={{ padding: 0 }}>MyHouse OS</div>
+        </div>
+        <div className="auth-body">
+          <div className="auth-card">
+            <AuthScreen />
+          </div>
         </div>
       </div>
     );

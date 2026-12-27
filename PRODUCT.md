@@ -14,11 +14,11 @@ Used on two surfaces today: a mature native mobile app (iOS/Android via Expo, in
 
 ## Product Purpose
 
-MyHouse OS keeps a running, structured record of a home's systems, upkeep, costs, and documents, and uses that record to answer questions, catch issues, and produce reports a homeowner would otherwise hand-assemble (for insurance or a home sale). Success means the home's operating history is captured as it happens rather than reconstructed later, and is actually useful at the moments that matter: something breaks, insurance is due, the house is being sold.
+Revised 2026-12-26 (marketing-led; confirm into product copy as it ships): MyHouse OS is the AI that centralizes everything about a home — systems, upkeep, costs, warranties, manuals, and furniture — into one place that builds and maintains itself, rather than a ledger a homeowner has to keep up by hand. Success means a homeowner never has to assemble their home's picture from memory, drawers, and old folders: it's already there, captured as it happens, and useful the moment it's needed (something breaks, insurance is due, the house is being sold). Reports (insurance, home-sale) and cost tracking remain real, confirmed capabilities, but they are downstream proof of the centralized record, not the product's headline framing.
 
 ## Positioning
 
-Confirmed: AI-assisted home intelligence. AI auto-fills records from photos and receipts, answers questions about the house through a chat assistant, and proactively tracks warranty and maintenance status — the home's record maintains itself rather than requiring the manual upkeep of a checklist app. This is the mechanism a generic home-maintenance checklist app can't truthfully copy.
+Confirmed: AI-assisted home intelligence, led with centralization rather than record-keeping. The core belief a visitor should leave with is "everything about my house, finally in one place" — AI is the mechanism that makes that true without manual upkeep, not the headline claim itself. The clearest proof of that mechanism is auto-capture: a photo or receipt goes in, a structured record (system, warranty, cost) comes out automatically. Chat Q&A and proactive warranty/maintenance tracking are additional mechanisms, but auto-capture is the one to dramatize first. This is the mechanism a generic home-maintenance checklist app can't truthfully copy.
 
 ## Operating Context
 
@@ -31,6 +31,7 @@ Use happens in two different physical contexts: phone in hand near the thing bei
 ## Capabilities and Constraints
 
 - **Confirmed functionality:** home systems/appliances catalog by category (HVAC, plumbing, electrical, roof, security/safety, appliances, structure, etc.), maintenance tasks with reminders and a calendar, a cost/expense ledger, document storage (warranties, manuals, linked to systems), furniture inventory, an energy audit, auto-generated reports (home-sale, insurance), an AI chat assistant, AI auto-fill from photos, and account/plan management via Stripe.
+- **Confirmed functionality — external AI connectivity:** MyHouse OS runs an MCP server (`supabase/functions/mcp-server`) with its own OAuth authorization server (`mcp-oauth`), so a homeowner can connect their MyHouse OS account to an external AI assistant and have it read and update their home record directly. The OAuth redirect-URI allowlist (`mcp-oauth/redirect-uris.ts`) confirms two specific, named clients today: **Claude** (claude.ai web, Desktop, mobile, and Cowork, plus a Claude Code loopback callback) and **ChatGPT** (its connector OAuth callback). This is real, shippable product truth, not aspirational — safe to name both assistants specifically in marketing copy.
 - **Platform split (durable constraint):** mobile (`mobile/`) is mature and out of scope for redesign — its current design and functionality must be preserved exactly. Web (`src/`, this project root) is getting a new desktop-first, premium SaaS design direction. The current web UI (a centered ~400px mobile-card layout — see `.app-shell` in `src/styles/index.css`) is **not** the target design and must not be treated as a baseline to refine; it is evidence of the problem the redesign fixes, not a direction to extend.
 - **Constraint:** design work must not modify application code (components, business logic, data access) — this round of work is visual/presentation only.
 - **Constraint:** mobile and web must remain clearly separate design systems going forward, so that future web design changes cannot unintentionally bleed into mobile. The two already have independent component trees and stylesheets (`src/` vs `mobile/`); this separation is to be preserved and made explicit in documentation, not newly built.
@@ -42,6 +43,8 @@ Use happens in two different physical contexts: phone in hand near the thing bei
 Confirmed binding for the web redesign too: the name **MyHouse OS**, and the existing core palette — deep green primary `#16240F`, hero greens `#D3ECBC` / `#BEE1A5`, chartreuse accent `#F3EA6B`, light sage/cream background `#F5F8F0` (all currently defined in `mobile/tailwind.config.js` and mirrored in `src/lib/constants.js`). The new web direction should read as premium and desktop-native while still unmistakably being MyHouse OS.
 
 Iconography is `lucide-react` on both platforms. No custom webfont is loaded on either platform today (system sans-serif stack) — typography is open for the web redesign to establish.
+
+Confirmed 2026-12-26 for `marketing/`: the landing page takes the category-standard SaaS template (split hero, real product screenshot, feature row) rather than a bespoke visual world, deliberately chosen over rolled alternatives; its craft bar is Linear and Stripe. This retires the prior ledger/ink-stamp/stamp-badge world documented in the old `marketing/DESIGN.md` as evidence, not a baseline.
 
 ## Evidence on Hand
 

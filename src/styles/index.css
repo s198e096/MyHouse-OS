@@ -173,6 +173,59 @@ html, body {
   border-radius: 4px;
 }
 
+/* --- Pre-auth shell (sign in / sign up / reset) --------------------------
+   Same responsive philosophy as .web-shell: a slim Deep Moss header carries
+   the wordmark at every width instead of a sidebar (there's nothing to
+   navigate before sign-in), and the Linen page centers a white, tab-edged
+   card holding the form. Replaces the legacy .app-shell phone-card here so a
+   desktop visitor sees the same binder world as the signed-in app, not a
+   mobile layout stretched into the middle of the screen. */
+.auth-shell {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: #F5F8F0;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+}
+
+.auth-header {
+  height: 64px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 clamp(20px, 4vw, 40px);
+  background: #16240F;
+}
+
+.auth-body {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+  overflow-y: auto;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  background: #ffffff;
+  border: 1px solid #E0E8D3;
+  border-radius: 16px;
+  box-shadow: 0 20px 45px -28px rgba(22, 36, 15, 0.35);
+  padding: clamp(28px, 4vw, 40px) clamp(24px, 4vw, 36px);
+}
+
+.auth-shell a:focus-visible,
+.auth-shell button:focus-visible,
+.auth-shell input:focus-visible {
+  outline: 2px solid #16240F;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
 .binder-tab {
   position: absolute;
   top: -11px;
