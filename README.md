@@ -60,7 +60,7 @@ For example:
 ### Privacy and safety
 
 - The AI app you connect can read and change the home data in your account. It can't see other accounts.
-- Your password goes to MyHouse OS, not to the AI app. The sign-in page should be at `myhouse-os.vercel.app`; don't enter your password if it's anywhere else.
+- Your password goes to MyHouse OS, not to the AI app. The sign-in page should be at `myhouse-os.vercel.app/app`; don't enter your password if it's anywhere else.
 - Deleting can't be undone. Review what the AI app is about to do before approving a delete.
 - To stop using the connection, remove the MyHouse OS connector in your AI app's settings.
 

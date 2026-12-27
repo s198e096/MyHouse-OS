@@ -1,17 +1,374 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#16240F" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="MyHouse OS" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <title>MyHouse OS</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MyHouse OS · Everything about your house, in one place</title>
+  <meta name="description" content="MyHouse OS is the AI that centralizes everything about your home — systems, warranties, costs, and documents — captured automatically from a photo or receipt, not typed in by hand." />
+  <meta property="og:title" content="MyHouse OS · Everything about your house, in one place" />
+  <meta property="og:description" content="Point your phone at anything in your house. MyHouse OS reads it, files it, and keeps it current — automatically." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-nav">
+    <div class="wrap site-nav__inner">
+      <a href="#top" class="wordmark">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10v9.5a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1V15h4v4.5a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1V10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        MyHouse OS
+      </a>
+      <nav class="nav-links" id="navLinks">
+        <a href="#mechanism">How it works</a>
+        <a href="#showcase">Product</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#" class="js-cta" data-cta>Sign in</a>
+      </nav>
+      <div class="nav-cta">
+        <a href="#" class="btn btn--primary btn--small js-cta" data-cta>Get started</a>
+        <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks" aria-label="Toggle menu">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero" id="top">
+      <div class="wrap hero__inner">
+        <div>
+          <h1>Everything about your house,<br /><em>finally in one place.</em></h1>
+          <p class="hero__mechanism">Point your phone at a receipt, a warranty card, or an appliance label. MyHouse OS reads it, files it, and keeps it current — so your home's record builds itself instead of waiting on you.</p>
+          <div class="hero__actions">
+            <a href="#" class="btn btn--primary js-cta" data-cta>Get started free</a>
+            <a href="#mechanism" class="btn btn--ghost">See it capture your home</a>
+          </div>
+          <ul class="hero__chips" aria-label="What MyHouse OS centralizes">
+            <li>Systems</li>
+            <li>Warranties</li>
+            <li>Costs</li>
+            <li>Documents</li>
+          </ul>
+        </div>
+        <div class="capture-stage">
+          <div class="capture-card reveal" id="captureCard">
+            <div class="capture-card__top">
+              <span class="capture-card__label">Just photographed</span>
+              <span class="chip chip--spark">Captured by AI</span>
+            </div>
+            <div class="capture-card__body">
+              <div class="capture-card__photo">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="3" width="10" height="18" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M7.5 7.5h3M7.5 10.5h3M7.5 13.5h2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="17.5" cy="15.5" r="3" stroke="currentColor" stroke-width="1.4"/><path d="M17.5 14v1.5l1 .8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+                <span class="capture-card__scan" aria-hidden="true"></span>
+              </div>
+              <div class="capture-card__fields">
+                <div class="field-row"><span>System</span><span>Rheem water heater</span></div>
+                <div class="field-row"><span>Installed</span><span class="tnum">Mar 14, 2024</span></div>
+                <div class="field-row"><span>Warranty</span><span class="tnum">6 yrs (5.2 left)</span></div>
+                <div class="field-row"><span>Cost</span><span class="tnum">$1,480</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="wrap">
+        <a href="#problem" class="hero__scrollcue">
+          See the problem it solves
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- PROBLEM -->
+    <section class="problem" id="problem">
+      <div class="wrap problem__inner">
+        <div class="scatter" aria-hidden="true">
+          <div class="scatter__card scatter__card--1 reveal"><strong>Water heater warranty.pdf</strong>buried in an email from 2022</div>
+          <div class="scatter__card scatter__card--2 reveal"><strong>IMG_4821.heic</strong>a receipt photo, saved nowhere</div>
+          <div class="scatter__card scatter__card--3 reveal"><strong>"change furnace filter??"</strong>a note you can't find anymore</div>
+          <div class="scatter__card scatter__card--4 reveal"><strong>home-costs (3) FINAL.xlsx</strong>last touched in 2023</div>
+          <div class="scatter__card scatter__card--5 reveal"><strong>Inspection report.pdf</strong>read once, never again</div>
+        </div>
+        <div>
+          <h2 class="reveal">Right now, your house's information lives in six different places.</h2>
+          <p class="problem__lede reveal">A warranty PDF in your inbox. A receipt photo in your camera roll. A spreadsheet you stopped updating. None of it talks to the rest, and none of it is there when you actually need it.</p>
+          <p class="problem__line reveal">MyHouse OS pulls all of it into one place automatically — and keeps it current without you doing the filing.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- MECHANISM -->
+    <section class="mechanism" id="mechanism">
+      <div class="wrap">
+        <header class="reveal">
+          <h2>One AI, centralizing the whole house</h2>
+          <p>This is the mechanism a generic home-maintenance checklist can't copy: MyHouse OS does the filing, not just the reminding.</p>
+        </header>
+
+        <div class="entries">
+          <article class="entry reveal">
+            <div>
+              <svg class="entry__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1-2h7l1 2h2A1.5 1.5 0 0 1 20 8.5v9A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5v-9Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.25" stroke="currentColor" stroke-width="1.5"/></svg>
+              <h3>Snap it, and it's filed</h3>
+              <p>Photograph a receipt, warranty card, or appliance label. MyHouse OS reads the model number, install date, and warranty term, and makes the entry — no typing, no forms.</p>
+              <span class="chip chip--spark">Captured by AI</span>
+            </div>
+            <div class="entry__art">
+              <div class="receipt-scan">
+                <div class="receipt-scan__photo">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1-2h7l1 2h2A1.5 1.5 0 0 1 20 8.5v9A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5v-9Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="12" cy="13" r="3" stroke="currentColor" stroke-width="1.4"/></svg>
+                </div>
+                <div class="receipt-scan__fields">
+                  <div class="field-row"><span>Item</span><span>Rheem water heater</span></div>
+                  <div class="field-row"><span>Installed</span><span class="tnum">Mar 14, 2024</span></div>
+                  <div class="field-row"><span>Warranty</span><span class="tnum">6 years</span></div>
+                  <div class="field-row"><span>Cost</span><span class="tnum">$1,480</span></div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="entry entry--reverse reveal">
+            <div>
+              <svg class="entry__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 4 6v5c0 4.8 3.2 8.3 8 10 4.8-1.7 8-5.2 8-10V6l-8-3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 8v5l3 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <h3>Warranties and maintenance, watched</h3>
+              <p>Every system's warranty window and maintenance interval is tracked automatically, and flagged before it lapses — not after.</p>
+              <span class="chip chip--spark">Captured by AI</span>
+            </div>
+            <div class="entry__art">
+              <div class="watch-row"><span>Furnace · annual inspection</span><span class="chip chip--ok">On track</span></div>
+              <div class="watch-row"><span>Roof · warranty window</span><span class="chip chip--warn">Due in 11 days</span></div>
+              <div class="watch-row"><span>Water heater · warranty</span><span class="chip chip--ok">Filed, 5.2 yrs left</span></div>
+              <div class="watch-row"><span>Sump pump · last tested</span><span class="chip chip--bad">Overdue</span></div>
+            </div>
+          </article>
+
+          <article class="entry reveal">
+            <div>
+              <svg class="entry__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+              <h3>Ask the house a question</h3>
+              <p>"When does the water heater's warranty end?" "What did we spend on the roof this year?" Ask in plain language and get the answer from the real record.</p>
+              <span class="chip chip--spark">Captured by AI</span>
+            </div>
+            <div class="entry__art">
+              <div class="chat-bubble">
+                <div class="bubble bubble--user">When does the water heater warranty end?</div>
+                <div class="bubble bubble--ai">March 2030. Filed from the receipt you photographed in Mar 2024 — 5.2 years left.</div>
+                <div class="bubble bubble--user">What have we spent on the roof this year?</div>
+                <div class="bubble bubble--ai">$640 across two logged costs: a gutter repair and a shingle patch.</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="entry entry--reverse reveal">
+            <div>
+              <svg class="entry__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 17H7a5 5 0 0 1 0-10h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 7h2a5 5 0 1 1 0 10h-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 12h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <h3>Works with the AI you already use</h3>
+              <p>Connect your MyHouse OS account to Claude or ChatGPT, and let it read and update your home record directly — log a cost, add a task, or ask what's under warranty, without opening the app.</p>
+              <p class="entry__note">You approve the connection once, from Settings, and can revoke it anytime.</p>
+              <span class="chip chip--spark">Captured by AI</span>
+            </div>
+            <div class="entry__art">
+              <div class="chat-bubble">
+                <div class="bubble bubble--user">In Claude: log that the water heater was serviced today, $140.</div>
+                <div class="bubble bubble--ai">Logged to MyHouse OS — water heater, service entry, $140, dated today.</div>
+                <div class="bubble bubble--user">In ChatGPT: what's still under warranty?</div>
+                <div class="bubble bubble--ai">Three systems: water heater (5.2 yrs left), dishwasher (to 2027), and the roof's workmanship warranty.</div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHOWCASE -->
+    <section class="showcase" id="showcase">
+      <div class="wrap">
+        <header class="reveal">
+          <h2>One record. Every system.</h2>
+          <p>A preview of MyHouse OS's desktop dashboard, illustrated here with a sample house.</p>
+        </header>
+
+        <div class="spreads">
+          <div class="frame frame--wide reveal">
+            <div class="frame__screen">
+              <div class="mini-app">
+                <div class="mini-app__rail">
+                  <span class="active"></span><span></span><span></span><span></span><span></span>
+                </div>
+                <div class="mini-app__main">
+                  <div class="mini-app__cover">
+                    <div>
+                      <strong class="mini-app__address">412 Birchwood Ave</strong>
+                      <div class="mini-app__since">Captured since Feb 2024 · 14 systems tracked</div>
+                    </div>
+                    <div class="mini-app__value">
+                      <small>Centralized by AI</small>
+                      <strong class="tnum">14 systems</strong>
+                    </div>
+                  </div>
+                  <div class="mini-app__grid">
+                    <div class="mini-card">
+                      <header><span>Tasks</span><span>2</span></header>
+                      <div class="mini-row"><span>Gutter clean</span><span class="tnum">3d</span></div>
+                      <div class="mini-row"><span>Filter swap</span><span class="tnum">12d</span></div>
+                    </div>
+                    <div class="mini-card">
+                      <header><span>Systems</span><span>1</span></header>
+                      <div class="mini-row"><span>Roof</span><span>Review</span></div>
+                      <div class="mini-row"><span>Water heater</span><span>Filed</span></div>
+                    </div>
+                    <div class="mini-card">
+                      <header><span>Documents</span><span>4</span></header>
+                      <div class="mini-row"><span>Warranties</span><span>3 filed</span></div>
+                      <div class="mini-row"><span>Manuals</span><span>1 filed</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="frame__caption">MyHouse OS · Home dashboard, desktop web</div>
+          </div>
+
+          <div class="frame frame--half reveal">
+            <div class="frame__screen">
+              <div class="docs-grid">
+                <div class="doc-card"><svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.4"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.4"/></svg><strong>Water heater</strong><span>Warranty · 2030</span></div>
+                <div class="doc-card"><svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.4"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.4"/></svg><strong>Roof</strong><span>Inspection · 2026</span></div>
+                <div class="doc-card"><svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.4"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.4"/></svg><strong>Furnace</strong><span>Manual · PDF</span></div>
+                <div class="doc-card"><svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.4"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.4"/></svg><strong>Dishwasher</strong><span>Warranty · 2027</span></div>
+              </div>
+            </div>
+            <div class="frame__caption">MyHouse OS · Warranties &amp; documents</div>
+          </div>
+
+          <div class="frame frame--half reveal">
+            <div class="frame__screen">
+              <div class="frame__pad">
+                <div class="chat-bubble">
+                  <div class="bubble bubble--user">Is anything under warranty expiring soon?</div>
+                  <div class="bubble bubble--ai">The roof's workmanship warranty closes in 11 days. Everything else is clear for 90+ days.</div>
+                </div>
+              </div>
+            </div>
+            <div class="frame__caption">MyHouse OS · Ask the house</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRUST -->
+    <section class="trust">
+      <div class="wrap trust__inner">
+        <div class="reveal">
+          <h2>What's true, stated plainly.</h2>
+          <p class="trust__sub">No borrowed logos, no invented reviews. Here's what actually governs how MyHouse OS treats your home's record.</p>
+        </div>
+        <ul class="principles">
+          <li class="reveal">
+            <div>
+              <strong>The record builds itself</strong>
+              <p>Capture happens at the moment of use (a photo, a receipt, a scan) instead of asking you to type it in later.</p>
+            </div>
+          </li>
+          <li class="reveal">
+            <div>
+              <strong>One record, two surfaces</strong>
+              <p>Your phone is for capture near the thing you're tracking. The desktop is for planning, review, and reports. Each fits how it's actually used.</p>
+            </div>
+          </li>
+          <li class="reveal">
+            <div>
+              <strong>It pays off later</strong>
+              <p>Every system, cost, and document captured exists to make a future moment easier: a claim, a sale, a breakdown.</p>
+            </div>
+          </li>
+          <li class="reveal">
+            <div>
+              <strong>AI reduces effort, not control</strong>
+              <p>Auto-fill and chat shortcut the busywork and answer questions. They never hide or override what you actually own.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- PRICING -->
+    <section class="pricing" id="pricing">
+      <div class="wrap">
+        <header class="reveal">
+          <h2>Start free. Every limit lifts when you're ready.</h2>
+          <p>See the exact price inside the app; what's below is what each plan actually includes.</p>
+        </header>
+
+        <div class="plan-grid">
+          <div class="plan-card reveal">
+            <div class="plan-card__head">
+              <span class="plan-card__name">Free</span>
+              <p>Enough to see your whole house centralized before you decide.</p>
+            </div>
+            <ul class="plan-card__list">
+              <li><span class="tnum">Up to 10</span> systems tracked</li>
+              <li><span class="tnum">10 total</span> AI auto-fills from photos &amp; receipts</li>
+              <li><span class="tnum">100,000 tokens</span> of AI chat per 24h</li>
+              <li>Insurance &amp; home-sale reports</li>
+            </ul>
+            <a href="#" class="btn btn--ghost btn--block js-cta" data-cta>Start free</a>
+          </div>
+          <div class="plan-card plan-card--highlight reveal">
+            <div class="plan-card__head">
+              <span class="plan-card__name">Paid</span>
+              <p>Higher limits, so you're not thinking about them.</p>
+            </div>
+            <ul class="plan-card__list">
+              <li><strong>More</strong> systems tracked</li>
+              <li><strong>More</strong> AI auto-fills from photos &amp; receipts</li>
+              <li><strong>More</strong> AI chat about your home</li>
+              <li>Insurance &amp; home-sale reports</li>
+            </ul>
+            <a href="#" class="btn btn--primary btn--block js-cta" data-cta>Compare plans in the app</a>
+          </div>
+        </div>
+
+        <p class="pricing__note reveal">Free to start, no card required to look around. Upgrade inside the app whenever a limit actually matters to you.</p>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="final-cta">
+      <div class="wrap reveal">
+        <h2>Get your whole house in one place.</h2>
+        <p>Every system, warranty, and cost — captured automatically, the moment it happens.</p>
+        <div class="final-cta__actions">
+          <a href="#" class="btn btn--primary js-cta" data-cta>Get started free</a>
+          <a href="#" class="btn btn--ghost btn--on-moss js-cta" data-cta>Sign in</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap site-footer__inner">
+      <a href="#top" class="wordmark">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10v9.5a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1V15h4v4.5a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1V10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        MyHouse OS
+      </a>
+      <ul class="footer-links">
+        <li><a href="#mechanism">How it works</a></li>
+        <li><a href="#showcase">Product</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#" class="js-cta" data-cta>Sign in</a></li>
+      </ul>
+    </div>
+    <div class="wrap">
+      <small>© <span id="year"></span> MyHouse OS. The AI that centralizes your home.</small>
+    </div>
+  </footer>
+
+  <script src="/script.js"></script>
+</body>
 </html>

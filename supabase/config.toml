@@ -163,8 +163,10 @@ enabled = true
 [auth]
 enabled = true
 # The base URL of your website. Used as an allow-list for redirects and for constructing URLs used
-# in emails.
-site_url = "https://myhouse-os.vercel.app"
+# in emails. The web app moved from "/" to "/app" (the landing page took over
+# the homepage) - this must point at the app itself, since that's what reads
+# the recovery/confirmation token from the URL after an auth email link.
+site_url = "https://myhouse-os.vercel.app/app"
 # The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
 # external_url = ""
 # A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
