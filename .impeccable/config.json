@@ -30,6 +30,15 @@
         ],
         "createdAt": "2026-12-26T19:06:35.405Z",
         "reason": "Flagged nesting is device-frame product-screenshot mockups (mini-card/doc-card inside frame__screen) and the hero capture-card's photo-tile/field-row chrome — authentic dashboard/app UI being depicted, not a generic page-built-from-cards scaffold."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "marketing/index.html"
+        ],
+        "createdAt": "2026-12-27T19:55:53.791Z",
+        "reason": "Flagged sections (.mechanism, .trust, .final-cta, .frame__screen) already carry padding-block: var(--section-pad) (64-120px) or (for .frame__screen) flag decorative nav-rail dots, not text; verified in critique 2026-12-27T19-39-51Z__index-html.md"
       }
     ]
   }

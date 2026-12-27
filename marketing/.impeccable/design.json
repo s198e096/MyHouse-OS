@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-26T00:00:00.000Z",
+  "generatedAt": "2026-12-27T00:00:00.000Z",
   "title": "Design System: MyHouse OS Marketing Site",
   "extensions": {
     "colorMeta": {
@@ -24,28 +24,28 @@
       "bad-bg": { "role": "status", "displayName": "Bad tint", "canonical": "#f6dcd4" }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display", "purpose": "Hero headline only." },
-      "headline": { "displayName": "Headline", "purpose": "Every section h2." },
-      "title": { "displayName": "Title", "purpose": "Mechanism entry h3s." },
+      "display": { "displayName": "Display", "purpose": "Panel h1 only." },
+      "headline": { "displayName": "Headline", "purpose": "Trust, Pricing, Final-CTA h2s." },
+      "title": { "displayName": "Title", "purpose": "Reserved step; no h3 currently on the page." },
       "body": { "displayName": "Body", "purpose": "Running copy, default text." },
-      "label-mono": { "displayName": "Mono / Tabular", "purpose": "Dollar, date, count, and spec figures only, via .tnum." }
+      "label-mono": { "displayName": "Mono / Tabular", "purpose": "Dollar, date, and count figures only, via .tnum." }
     },
     "shadows": [
-      { "name": "shadow-card", "value": "0 20px 45px -28px rgba(22,36,15,.35)", "purpose": "General-purpose ambient lift: plan cards, scatter cards, entry-art panels, showcase frames, mobile nav drawer." },
-      { "name": "shadow-tight", "value": "0 10px 22px -16px rgba(22,36,15,.3)", "purpose": "Smaller-throw lift: default plan card, primary-button hover." },
+      { "name": "shadow-card", "value": "0 20px 45px -28px rgba(22,36,15,.35)", "purpose": "General-purpose ambient lift: Systems panel-card, highlighted plan card, mobile nav drawer." },
+      { "name": "shadow-tight", "value": "0 10px 22px -16px rgba(22,36,15,.3)", "purpose": "Smaller-throw lift: Service panel-card, default plan card, primary-button hover." },
       { "name": "shadow-nav", "value": "0 1px 0 rgba(22,36,15,.08)", "purpose": "Sticky nav hairline edge." },
-      { "name": "capture-card-shadow", "value": "0 30px 60px -24px rgba(0,0,0,.45)", "purpose": "Hero capture card only; neutral-black, deeper than the moss-tinted vocabulary, to separate it from the moss hero band." },
-      { "name": "inset-hairline", "value": "inset 0 0 0 1px var(--rule)", "purpose": "Field-rows inside the capture card and receipt-scan mockup." }
+      { "name": "inset-hairline", "value": "inset 0 0 0 1px var(--rule)", "purpose": "Field-rows inside the Systems, Docs, and Maintenance cards." }
     ],
     "motion": [
-      { "name": "ease-out", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "The system's one easing curve: reveal-on-scroll and the capture-card scan/field-fill sequence." },
+      { "name": "ease-out", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "The system's one easing curve: reveal-on-scroll and the Systems card's scan/field-fill sequence." },
       { "name": "reveal", "value": "opacity 0->1, translateY(16px)->0, 0.7s", "purpose": "Fade + rise on scroll, gated behind html.js; static and fully visible without JS; disabled under prefers-reduced-motion." },
-      { "name": "scan-sweep", "value": "translateY(-20%)->translateY(360%), 1.1s, one-shot", "purpose": "Hero capture-card photo-tile scan gradient, plays once on first scroll into view." },
-      { "name": "field-in", "value": "fade+rise with a brief spark-tinted background flash, staggered 0.14s per row", "purpose": "Hero capture-card field-rows filling in sequence after the scan sweep." }
+      { "name": "scan-sweep", "value": "translateY(-20%)->translateY(360%), 0.7s, one-shot", "purpose": "Systems card nameplate-art scan gradient, plays once on first scroll into view." },
+      { "name": "field-in", "value": "fade+rise with a brief spark-tinted background flash, staggered 0.08s per row", "purpose": "Systems card field-rows filling in sequence after the scan sweep." }
     ],
     "breakpoints": [
       { "name": "nav-collapse", "value": "860px" },
-      { "name": "section-collapse", "value": "760px" }
+      { "name": "cluster-two-col", "value": "960px" },
+      { "name": "cluster-strip", "value": "620px" }
     ]
   },
   "components": [
@@ -61,81 +61,91 @@
       "name": "Ghost Button",
       "kind": "button",
       "refersTo": "btn-ghost",
-      "description": "Transparent secondary button; an --on-moss modifier adapts it for dark sections.",
-      "html": "<a class=\"ds-btn ds-btn--ghost\" href=\"#\">See it capture your home</a>",
+      "description": "Transparent secondary button; an --on-moss modifier adapts it for the Final-CTA section.",
+      "html": "<a class=\"ds-btn ds-btn--ghost\" href=\"#\">Sign in</a>",
       "css": ".ds-btn--ghost { background:transparent; color:#16240f; border-color:rgba(22,36,15,0.22); } .ds-btn--ghost:hover { border-color:#16240f; transform:translateY(-1px); } .ds-btn--ghost:focus-visible { outline:2px solid #16240f; outline-offset:3px; }"
     },
     {
       "name": "Spark Chip",
       "kind": "chip",
       "refersTo": "chip-spark",
-      "description": "The 'Captured by AI' micro-label; the accent's second and only other sanctioned use.",
-      "html": "<span class=\"ds-chip ds-chip--spark\">Captured by AI</span>",
+      "description": "The 'AI reads it' micro-label on the Systems card; the accent's second and only other sanctioned use.",
+      "html": "<span class=\"ds-chip ds-chip--spark\">AI reads it</span>",
       "css": ".ds-chip { display:inline-flex; align-items:center; gap:0.35rem; padding:0.3rem 0.7rem; border-radius:999px; font-family:'Geist',sans-serif; font-size:0.78rem; font-weight:600; letter-spacing:0.01em; white-space:nowrap; } .ds-chip--spark { background:#f3ea6b; color:#16240f; }"
     },
     {
-      "name": "Status Chip",
+      "name": "Muted Chip",
       "kind": "chip",
-      "refersTo": "chip-status",
-      "description": "Warranty/maintenance state label: ok/warn/bad text on its own tint background.",
-      "html": "<span class=\"ds-chip ds-chip--ok\">On track</span>",
-      "css": ".ds-chip--ok { background:#e1f0d5; color:#2d5f37; } .ds-chip--warn { background:#f7ecc9; color:#7a5c16; } .ds-chip--bad { background:#f6dcd4; color:#a4432f; }"
+      "refersTo": "chip-muted",
+      "description": "The 'Coming soon' label on the Service card — visually secondary, no spark.",
+      "html": "<span class=\"ds-chip ds-chip--muted\">Coming soon</span>",
+      "css": ".ds-chip--muted { background:#f5f8f0; color:#55644d; box-shadow:inset 0 0 0 1px rgba(22,36,15,0.1); }"
     },
     {
       "name": "Field Row",
       "kind": "custom",
-      "description": "Label/value row used inside the capture card and receipt-scan mockup; values render in tabular Geist Mono.",
+      "description": "Label/value row used inside the Systems, Docs, and Maintenance cards; values render in tabular Geist Mono.",
       "html": "<div class=\"ds-field-row\"><span>Warranty</span><span class=\"ds-tnum\">6 yrs (5.2 left)</span></div>",
-      "css": ".ds-field-row { display:flex; justify-content:space-between; gap:1rem; font-family:'Geist',sans-serif; font-size:0.88rem; padding:0.55rem 0.7rem; border-radius:8px; background:#fff; box-shadow:inset 0 0 0 1px rgba(22,36,15,0.1); } .ds-field-row span:first-child { color:#55644d; } .ds-field-row span:last-child { font-weight:600; } .ds-tnum { font-variant-numeric:tabular-nums; font-feature-settings:'tnum' 1; font-family:'Geist Mono',monospace; letter-spacing:-0.02em; white-space:nowrap; }"
+      "css": ".ds-field-row { display:flex; justify-content:space-between; gap:1rem; font-family:'Geist',sans-serif; font-size:0.88rem; padding:0.68rem 0.8rem; border-radius:8px; background:#fff; box-shadow:inset 0 0 0 1px rgba(22,36,15,0.1); } .ds-field-row span:first-child { color:#55644d; } .ds-field-row span:last-child { font-weight:600; } .ds-tnum { font-variant-numeric:tabular-nums; font-feature-settings:'tnum' 1; font-family:'Geist Mono',monospace; letter-spacing:-0.02em; white-space:nowrap; }"
+    },
+    {
+      "name": "Nameplate / Scan-Bracket Illustration",
+      "kind": "custom",
+      "description": "Signature SVG: a water-heater tank with a nameplate label block, framed by four spark-colored viewfinder corner brackets. Sits on a Sage-Light tile inside the Systems card.",
+      "html": "<div class=\"ds-photo-tile\"><svg class=\"ds-label-art\" viewBox=\"0 0 68 90\" fill=\"none\"><rect x=\"14\" y=\"10\" width=\"40\" height=\"62\" rx=\"9\" stroke=\"#16240f\" stroke-width=\"1.5\"/><rect x=\"21\" y=\"45\" width=\"26\" height=\"17\" rx=\"1.6\" stroke=\"#16240f\" stroke-width=\"1.3\"/><g stroke=\"#f3ea6b\" stroke-width=\"1.8\" stroke-linecap=\"round\"><path d=\"M17.5 41.5v4m0-4h4\"/><path d=\"M50.5 41.5v4m0-4h-4\"/><path d=\"M17.5 65.5v-4m0 4h4\"/><path d=\"M50.5 65.5v-4m0 4h-4\"/></g></svg></div>",
+      "css": ".ds-photo-tile { position:relative; overflow:hidden; aspect-ratio:3/4; width:124px; border-radius:14px; background:#d3ecbc; display:flex; align-items:center; justify-content:center; } .ds-label-art { width:74%; height:82%; }"
+    },
+    {
+      "name": "Panel Card",
+      "kind": "card",
+      "refersTo": "panel-card",
+      "description": "Base proof card for the five-card cluster; a --service variant mutes background and shadow to read as secondary/unshipped.",
+      "html": "<article class=\"ds-panel-card\"><div class=\"ds-panel-card__head\"><span class=\"ds-panel-card__label\">Systems</span><span class=\"ds-chip ds-chip--spark\">AI reads it</span></div><p class=\"ds-panel-card__note\">Snap a label, warranty card, or receipt — AI fills in the record.</p></article>",
+      "css": ".ds-panel-card { background:#fff; border-radius:24px; padding:1.3rem; box-shadow:0 20px 45px -28px rgba(22,36,15,.35); display:flex; flex-direction:column; gap:0.9rem; font-family:'Geist',sans-serif; } .ds-panel-card--service { background:#eef2e5; box-shadow:0 10px 22px -16px rgba(22,36,15,.3); } .ds-panel-card__head { display:flex; align-items:center; justify-content:space-between; gap:0.6rem; } .ds-panel-card__label { font-size:0.78rem; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; color:#55644d; } .ds-panel-card__note { font-size:0.85rem; color:#55644d; margin-top:auto; }"
+    },
+    {
+      "name": "Chat Bubble",
+      "kind": "custom",
+      "description": "Two-party message mockup used inside the Costs & Receipts panel-card.",
+      "html": "<div class=\"ds-chat\"><div class=\"ds-bubble ds-bubble--user\">Log the water heater service, $140.</div><div class=\"ds-bubble ds-bubble--ai\">Logged — $140, today.</div></div>",
+      "css": ".ds-chat { display:flex; flex-direction:column; gap:0.6rem; } .ds-bubble { max-width:92%; padding:0.7rem 0.95rem; border-radius:14px; font-family:'Geist',sans-serif; font-size:0.92rem; line-height:1.45; } .ds-bubble--user { align-self:flex-end; background:#16240f; color:#f5f8f0; border-bottom-right-radius:4px; } .ds-bubble--ai { align-self:flex-start; background:#eef2e5; color:#16240f; border-bottom-left-radius:4px; }"
     },
     {
       "name": "Plan Card",
       "kind": "card",
       "refersTo": "plan-card",
-      "description": "Pricing tier card; --highlight variant adds a Moss outline and Spark bullet dots.",
-      "html": "<div class=\"ds-plan-card ds-plan-card--highlight\"><span class=\"ds-plan-card__name\">Paid</span><p>Higher limits, so you're not thinking about them.</p><ul class=\"ds-plan-card__list\"><li>More systems tracked</li></ul><a class=\"ds-btn ds-btn--primary\" href=\"#\">Compare plans</a></div>",
-      "css": ".ds-plan-card { background:#fff; border-radius:24px; padding:1.8rem; box-shadow:0 10px 22px -16px rgba(22,36,15,.3); display:flex; flex-direction:column; gap:1.4rem; font-family:'Geist',sans-serif; } .ds-plan-card--highlight { box-shadow:0 20px 45px -28px rgba(22,36,15,.35); outline:2px solid #16240f; } .ds-plan-card__name { display:block; font-size:0.85rem; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; color:#55644d; } .ds-plan-card__list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:0.7rem; font-size:0.92rem; } .ds-plan-card__list li { display:flex; align-items:baseline; gap:0.5rem; } .ds-plan-card__list li::before { content:''; width:6px; height:6px; border-radius:50%; background:#bee1a5; } .ds-plan-card--highlight .ds-plan-card__list li::before { background:#f3ea6b; }"
-    },
-    {
-      "name": "Chat Bubble",
-      "kind": "custom",
-      "description": "Two-party message mockup used inside mechanism entries and showcase frames.",
-      "html": "<div class=\"ds-chat\"><div class=\"ds-bubble ds-bubble--user\">When does the warranty end?</div><div class=\"ds-bubble ds-bubble--ai\">March 2030 — 5.2 years left.</div></div>",
-      "css": ".ds-chat { display:flex; flex-direction:column; gap:0.6rem; } .ds-bubble { max-width:85%; padding:0.7rem 0.95rem; border-radius:14px; font-family:'Geist',sans-serif; font-size:0.92rem; line-height:1.45; } .ds-bubble--user { align-self:flex-end; background:#16240f; color:#f5f8f0; border-bottom-right-radius:4px; } .ds-bubble--ai { align-self:flex-start; background:#eef2e5; color:#16240f; border-bottom-left-radius:4px; }"
-    },
-    {
-      "name": "Showcase Frame",
-      "kind": "custom",
-      "description": "Device-frame mockup chrome holding recreated product UI (dashboard, docs grid, chat); a documented exception to generic card-nesting review.",
-      "html": "<div class=\"ds-frame\"><div class=\"ds-frame__screen\"><div class=\"ds-frame__pad\">Screen content</div></div><div class=\"ds-frame__caption\">MyHouse OS &middot; Home dashboard, desktop web</div></div>",
-      "css": ".ds-frame__screen { background:#fff; border-radius:24px; box-shadow:0 20px 45px -28px rgba(22,36,15,.35); overflow:hidden; min-height:300px; } .ds-frame__pad { padding:1.2rem; } .ds-frame__caption { margin-top:0.8rem; font-family:'Geist',sans-serif; font-size:0.85rem; color:#55644d; }"
+      "description": "Pricing tier card; --highlight variant adds a Moss outline and Moss bullet dots.",
+      "html": "<div class=\"ds-plan-card ds-plan-card--highlight\"><span class=\"ds-plan-card__name\">Paid</span><p>Higher limits, so you're not thinking about them.</p><ul class=\"ds-plan-card__list\"><li>More systems tracked</li></ul><a class=\"ds-btn ds-btn--primary\" href=\"#\">Get started</a></div>",
+      "css": ".ds-plan-card { background:#fff; border-radius:24px; padding:1.8rem; box-shadow:0 10px 22px -16px rgba(22,36,15,.3); display:flex; flex-direction:column; gap:1.4rem; font-family:'Geist',sans-serif; } .ds-plan-card--highlight { box-shadow:0 20px 45px -28px rgba(22,36,15,.35); outline:2px solid #16240f; } .ds-plan-card__name { display:block; font-size:0.85rem; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; color:#55644d; } .ds-plan-card__list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:0.7rem; font-size:0.92rem; } .ds-plan-card__list li { display:flex; align-items:baseline; gap:0.5rem; } .ds-plan-card__list li::before { content:''; width:6px; height:6px; border-radius:50%; background:#bee1a5; } .ds-plan-card--highlight .ds-plan-card__list li::before { background:#16240f; }"
     }
   ],
   "narrative": {
-    "northStar": "The category standard, at a Linear/Stripe craft bar",
-    "overview": "This build is not a bespoke visual world. It went through impeccable's direction-roll process twice — offered bespoke alternatives (\"Self-Filing Manual,\" \"Yard-Sale Tags\") on each pass — and the user explicitly chose the canon option: the conventional SaaS template (centered nav, split hero, feature rows, device-frame product mockups, two-column pricing), executed with named craft references of Linear and Stripe rather than reached for by default. The retired prior system (\"The Home Ledger\" — a cloth-bound ledger book with ink-stamp badges) is evidence of a world this build does not carry forward; nothing from it survives except the underlying brand color tokens (moss/sage/spark/linen), which are durable cross-platform brand commitments confirmed in PRODUCT.md, not an aesthetic choice this build made. The page commits its one accent color hard: a single full-bleed moss-toned band carries the hero, trust, and final-CTA sections at page scale, and Lichen Spark appears only on primary buttons and as the \"Captured by AI\" / capture-moment highlight — never as a general-purpose fill. Everything else is linen, white, or paper-neutral ground. Motion is a single authored grammar (fade + rise reveal-on-scroll) plus the hero's one signature interaction, not a library of scripted effects.",
+    "northStar": "The Utility-Closet Nameplate Wall",
+    "overview": "This replaces the category-standard SaaS template (split hero, real product screenshot, feature row) that the prior DESIGN.md recorded — that direction, and its .hero/.entry mechanism rows and .frame/.frame__screen showcase mockups, do not exist in the shipped page and are retired as evidence of a world this build does not carry forward. What shipped instead (direction seed 7153971b84ac44f9, position 7 of 7 in the resonance-ordered candidate list, raised with discipline borrowed from three declined catalog challengers) collapses the page to a single proof viewport: one .panel section pairs a headline and CTA with a five-card .panel-cluster — Systems, Costs & Receipts, Docs & Warranties, Maintenance, and Service — followed by a condensed Trust strip, Pricing, Final CTA, and Footer. Eight sections (hero, problem, four-entry mechanism, showcase, trust, pricing, final-cta) became these five; cutting page length was the explicit goal, and the shipped structure is the current one to document, not a waypoint to it. The signature authored element is the Systems card's nameplate/scan-bracket illustration (.appliance-label-art): a water-heater tank rendered with a targeted nameplate and spark-colored viewfinder corner brackets, built to dramatize 'AI reads the label' at the moment the card's fields fill in. This is a finished, reusable signature device, not a placeholder standing in for a product photo — it replaces a generic icon-in-a-box placeholder the retired DESIGN.md had explicitly flagged as unfinished. Motion is a single authored grammar: fade + rise reveal-on-scroll, which the Systems card's scan-sweep + staggered field-fill sequence is built from. No other scripted effects exist. A hard product-positioning constraint governs this page and must not erode through future copy changes: MyHouse OS is the homeowner's own tool — AI does data entry and organizing on the homeowner's behalf — never an autonomous agent that watches, monitors, or acts independently. The Trust strip's 'AI reduces effort, never control — it never hides what you own' states this directly; no future headline, card, or chip may contradict it.",
     "keyCharacteristics": [
-      "A category-standard SaaS layout (split hero, device-frame mockups, two-column pricing), not a bespoke world, chosen deliberately over rolled alternatives",
-      "One committed moss-toned band (hero, trust, final-CTA) against a linen/white/paper neutral ground everywhere else",
-      "Spark reserved for exactly two jobs: primary-button fills and \"Captured by AI\" / capture-state highlights",
-      "A self-hosted Geist / Geist Mono type system set to hit a named Linear/Stripe register, not a system-font default",
-      "One motion grammar (fade + rise reveal) plus the hero capture-card's scan/field-fill sequence, both gated behind html.js so no-JS visitors see static, fully-visible content"
+      "One .panel viewport carrying headline, CTA, and a five-card system-area cluster, not a multi-section scroll story",
+      "A reusable nameplate/scan-bracket signature illustration (.appliance-label-art) dramatizing the auto-capture mechanism, not a placeholder",
+      "One committed moss-toned band (Trust, Final CTA) against a linen/white/paper neutral ground everywhere else",
+      "Spark reserved for exactly two jobs: the primary CTA button and the Systems card's single AI-highlight moment (chip + scan-bracket accent)",
+      "Mobile collapses the four secondary cards into a horizontal scroll-snap strip (.panel-strip, display: contents above 620px) rather than an all-vertical stack, so the cluster stays legible in the first viewport on a phone",
+      "The Service card is deliberately muted (different background, no spark, 'Coming soon' chip) because contractor-matching is real but unshipped"
     ],
     "rules": [
-      { "name": "The One Accent Rule", "body": "Spark fills exactly two things on this page — the primary CTA button and the \"Captured by AI\" chip/highlight — and nothing else. A new component reaching for Spark as a section background, card fill, or generic decoration is working outside this system, not extending it.", "section": "colors" }
+      { "name": "The One Accent Rule", "body": "Spark fills exactly two things on this page — the primary CTA button and the Systems card's 'AI reads it' chip plus its scan-bracket SVG accent — and nothing else. A pricing-card bullet briefly drifted onto Spark and was corrected back to Sage/Moss; a new component reaching for Spark as a section background, card fill, or generic bullet/accent color is repeating that drift, not extending the system.", "section": "colors" }
     ],
     "dos": [
-      "Do keep Spark confined to primary-button fills and \"Captured by AI\" / capture-highlight moments; every other surface is linen, white, or paper neutral.",
-      "Do apply .tnum (Geist Mono, tabular numerals) to every dollar, date, count, and spec figure — never set a number in Geist proportional figures.",
-      "Do gate the reveal grammar and the capture-card's scan/field-fill sequence behind html.js, so no-JS visitors see fully static, fully visible content, and respect prefers-reduced-motion everywhere motion is authored.",
-      "Do treat the device-frame showcase mockups (mini-app, docs-grid, chat) as authentic product-UI chrome that may nest cards inside cards — that nesting is accepted craft, not drift to flatten."
+      "Do keep Spark confined to the primary-button fill and the Systems card's 'AI reads it' chip plus scan-bracket accent; every other surface is linen, white, or paper neutral.",
+      "Do apply .tnum (Geist Mono, tabular numerals) to every dollar, date, and count figure — never set a number in Geist proportional figures.",
+      "Do gate the reveal grammar and the Systems card's scan/field-fill sequence behind html.js, so no-JS visitors see fully static, fully visible content, and respect prefers-reduced-motion everywhere motion is authored.",
+      "Do keep the four secondary panel-cards in .panel-strip so the mobile breakpoint can switch them to a horizontal scroll-snap strip without restructuring markup — this is the load-bearing fix for the first-viewport contract on phone widths.",
+      "Do keep the Service card (or any future service-booking copy) labeled 'Coming soon' with its muted, no-spark treatment until contractor-matching actually ships — it is a confirmed-unshipped feature, not a copy choice."
     ],
     "donts": [
-      "Don't reintroduce ink-stamp/stamp-badge motifs, ledger-table row styling, the feTurbulence grain filter, or Special Elite/Arvo/Archivo type, or \"ledger\" copy — that world was explicitly retired with this build, not merely unused.",
-      "Don't add hard-offset, neobrutalist-style block shadows — every shadow in this system is a soft, diffuse ambient lift, and that distinction survived the prior world's retirement unchanged.",
+      "Don't reintroduce the split-hero / real-product-screenshot / .hero, .entry mechanism-row, or .frame/.frame__screen showcase-mockup pattern the prior DESIGN.md recorded — that template was retired with this build and none of its markup or CSS ships.",
+      "Don't add hard-offset, neobrutalist-style block shadows — every shadow in this system is a soft, diffuse ambient lift.",
       "Don't use glyph icon fonts or kicker/eyebrow labels above headlines; this build uses inline SVG icons only and no section carries a kicker.",
-      "Don't treat the .capture-card__photo / .receipt-scan__photo icon-in-colored-box tiles as a finished pattern to replicate elsewhere — they are a known placeholder standing in for a real product photo, carried as a build limitation, not a sanctioned \"icon tile\" component.",
-      "Don't promote cost/reports/systems-list content back into headline material — PRODUCT.md's positioning decision keeps that content as supporting proof (showcase, trust section), not the page's leading claim."
+      "Don't let Spark spread past its two sanctioned uses onto other accents, bullets, or chips — a pricing-card bullet did this once and was corrected to Sage/Moss; treat a repeat as drift, not a new rule.",
+      "Don't frame MyHouse OS or its AI as an autonomous agent that watches, monitors, or acts on the home independently in any headline, card, or chip copy — the product is the homeowner's own tool; AI does data entry and organizing on the homeowner's behalf, and the Trust strip states this as a direct constraint, not a stylistic preference."
     ]
   }
 }
