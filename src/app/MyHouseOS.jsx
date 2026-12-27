@@ -699,9 +699,19 @@ export default function MyHouseOS() {
     return (
       <div className="auth-shell">
         <div className="auth-header">
-          <div className="web-rail-brand" style={{ padding: 0 }}>MyHouse OS</div>
+          <a
+            href="/"
+            className="web-rail-brand hover:opacity-80 transition-opacity"
+            style={{ padding: 0, textDecoration: "none", cursor: "pointer" }}
+          >
+            MyHouse OS
+          </a>
         </div>
         <div className="auth-body">
+          <div className="auth-visual">
+            <h2>Your home's record, all in one place.</h2>
+            <p>Systems, warranties, costs, and documents — centralized automatically once you're signed in.</p>
+          </div>
           <div className="auth-card">
             <ResetPasswordScreen onDone={() => setPasswordRecovery(false)} />
           </div>
@@ -714,9 +724,19 @@ export default function MyHouseOS() {
     return (
       <div className="auth-shell">
         <div className="auth-header">
-          <div className="web-rail-brand" style={{ padding: 0 }}>MyHouse OS</div>
+          <a
+            href="/"
+            className="web-rail-brand hover:opacity-80 transition-opacity"
+            style={{ padding: 0, textDecoration: "none", cursor: "pointer" }}
+          >
+            MyHouse OS
+          </a>
         </div>
         <div className="auth-body">
+          <div className="auth-visual">
+            <h2>Your home's record, all in one place.</h2>
+            <p>Systems, warranties, costs, and documents — centralized automatically once you're signed in.</p>
+          </div>
           <div className="auth-card">
             <AuthScreen />
           </div>

@@ -208,6 +208,36 @@ html, body {
   overflow-y: auto;
 }
 
+.auth-visual { display: none; }
+
+@media (min-width: 860px) {
+  .auth-body { gap: 48px; }
+  .auth-visual {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-self: center;
+    width: 360px;
+    flex-shrink: 0;
+    background: #16240F;
+    color: #F5F8F0;
+    border-radius: 16px;
+    padding: 40px;
+  }
+  .auth-visual h2 {
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1.25;
+    margin: 0 0 12px;
+  }
+  .auth-visual p {
+    font-size: 14.5px;
+    color: #B7C7A9;
+    line-height: 1.6;
+    margin: 0;
+  }
+}
+
 .auth-card {
   width: 100%;
   max-width: 400px;

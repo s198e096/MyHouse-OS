@@ -1,6 +1,6 @@
-// MyHouse OS marketing site — canon direction (Linear/Stripe craft bar).
-// Single authored motion grammar: scroll-reveal fade+rise, which the hero's
-// capture-card sequence is built from. No other scripted effects.
+// MyHouse OS marketing site — nameplate-panel direction (Linear/Stripe craft bar).
+// Single authored motion grammar: scroll-reveal fade+rise, which the Systems
+// panel-card's scan/field-in sequence is built from. No other scripted effects.
 
 (function () {
   "use strict";
@@ -15,7 +15,8 @@
   var APP_URL = "/app/";
 
   document.querySelectorAll(".js-cta").forEach(function (el) {
-    el.setAttribute("href", APP_URL);
+    var intent = el.getAttribute("data-cta");
+    el.setAttribute("href", intent === "signup" ? APP_URL + "?mode=signup" : APP_URL);
   });
 
   var yearEl = document.getElementById("year");
