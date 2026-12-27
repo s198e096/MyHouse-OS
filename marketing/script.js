@@ -11,7 +11,7 @@
 
   // The deployed web app (src/) — confirmed in README.md's MCP setup steps
   // and supabase/config.toml's site_url / redirect allowlist.
-  var APP_URL = "https://my-home-os.vercel.app/";
+  var APP_URL = "https://myhouse-os.vercel.app/";
 
   document.querySelectorAll(".js-cta").forEach(function (el) {
     el.setAttribute("href", APP_URL);

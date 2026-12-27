@@ -33,7 +33,7 @@ const ACCESS_TOKEN_TTL_SECONDS = 60 * 60;
 // the repo root). Supabase forcibly downgrades any text/html response
 // from an Edge Function on *.supabase.co to text/plain, so the form can't
 // live here directly.
-const LOGIN_PAGE_URL = "https://my-home-os.vercel.app/mcp-login.html";
+const LOGIN_PAGE_URL = "https://myhouse-os.vercel.app/mcp-login.html";
 
 function admin() {
   return createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
