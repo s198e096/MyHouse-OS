@@ -9,9 +9,10 @@
   // fully visible with no transition if script never runs.
   document.documentElement.classList.add("js");
 
-  // The deployed web app (src/) — confirmed in README.md's MCP setup steps
-  // and supabase/config.toml's site_url / redirect allowlist.
-  var APP_URL = "https://myhouse-os.vercel.app/";
+  // The web app (src/) now lives at /app on this same site — the landing
+  // page took over "/" as the homepage. Relative, not the full origin, so
+  // this keeps working regardless of which domain ends up serving it.
+  var APP_URL = "/app/";
 
   document.querySelectorAll(".js-cta").forEach(function (el) {
     el.setAttribute("href", APP_URL);

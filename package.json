@@ -4,7 +4,10 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "sync-landing": "node scripts/sync-landing.mjs",
+    "predev": "npm run sync-landing",
     "dev": "vite",
+    "prebuild": "npm run sync-landing",
     "build": "vite build",
     "preview": "vite preview"
   },

@@ -10,6 +10,15 @@ export default defineConfig({
     VitePWA({
       registerType: "autoUpdate",
       includeAssets: ["apple-touch-icon.png"],
+      // The app moved to /app so the marketing landing page could take over
+      // "/" as the homepage (see PRODUCT.md). The installable PWA must only
+      // ever claim the /app subtree - a service worker's scope can be
+      // narrower than its own script location but never wider, so pinning
+      // scope (and the manifest's start_url/scope) to "/app/" guarantees it
+      // can never intercept navigation to the public landing page at "/",
+      // regardless of which HTML entry happens to load the registration
+      // script in this multi-page build.
+      scope: "/app/",
       // mcp-login.html (a standalone static page, not part of the React
       // app) must be served as-is - without this, the PWA's service
       // worker treats it as an unknown route and serves the cached app
@@ -25,7 +34,8 @@ export default defineConfig({
         name: "MyHouse OS",
         short_name: "MyHouse OS",
         description: "Track your home's systems, maintenance, costs, and documents.",
-        start_url: "/",
+        start_url: "/app/",
+        scope: "/app/",
         display: "standalone",
         background_color: "#F5F8F0",
         theme_color: "#16240F",
@@ -37,6 +47,19 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    rollupOptions: {
+      // Two independent HTML entries in one build: the public marketing
+      // landing page at the real repo root (see scripts/sync-landing.mjs,
+      // which regenerates it from marketing/ before every build/dev run),
+      // and the React app, relocated from root to app/ so the landing page
+      // could take "/" as the homepage.
+      input: {
+        main: "index.html",
+        app: "app/index.html",
+      },
+    },
+  },
   server: {
     host: true,
     port: 5173,
