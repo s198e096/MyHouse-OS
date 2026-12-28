@@ -36,7 +36,7 @@ function groupBySystem(tasks, systemById) {
 
 function RowButton({ icon: Icon, label, color, onClick }) {
   return (
-    <button onClick={onClick} className="flex items-center gap-1 rounded-lg px-2.5 py-1.5" style={{ background: "#F5F8F0" }}>
+    <button onClick={onClick} className="flex items-center gap-1 rounded-lg px-2.5 py-1.5 bg-[#F5F8F0] hover:bg-[#E7EEDB]">
       <Icon size={12} color={color || "#5F5B50"} />
       <span className="text-[13px] font-semibold" style={{ color: color || "#5F5B50" }}>{label}</span>
     </button>

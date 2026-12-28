@@ -69,7 +69,7 @@ export default function HouseReportsScreen({ onBack, profile, systems, tasks, ex
 
   return (
     <div>
-      <button onClick={onBack} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500">
+      <button onClick={onBack} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500 hover:text-stone-700">
         <ChevronLeft size={16} /> Account
       </button>
 

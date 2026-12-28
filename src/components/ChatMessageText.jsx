@@ -26,17 +26,17 @@ export default function ChatMessageText({ text }) {
         if (b.type === "bullet" || b.type === "number") {
           return (
             <div key={i} className="flex" style={{ paddingLeft: b.indent * 12 }}>
-              <span className="text-[15.5px]" style={{ lineHeight: "19px", width: b.type === "number" ? 22 : 14, flexShrink: 0 }}>
+              <span className="text-[15.5px]" style={{ lineHeight: "24px", width: b.type === "number" ? 22 : 14, flexShrink: 0 }}>
                 {b.type === "number" ? `${b.n}.` : "•"}
               </span>
-              <span className="text-[15.5px]" style={{ lineHeight: "19px" }}>
+              <span className="text-[15.5px]" style={{ lineHeight: "24px" }}>
                 <Inline text={b.text} />
               </span>
             </div>
           );
         }
         return (
-          <div key={i} className="text-[15.5px]" style={{ lineHeight: "19px" }}>
+          <div key={i} className="text-[15.5px]" style={{ lineHeight: "24px" }}>
             <Inline text={b.text} bold={b.type === "heading"} />
           </div>
         );

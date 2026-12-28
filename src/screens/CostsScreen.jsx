@@ -113,8 +113,8 @@ function PieChart({ rows, labelFor, formatValue, emptyText, onSlicePress }) {
             <Row
               key={i}
               onClick={s.key != null ? () => handlePress(s.key) : undefined}
-              className="w-full flex items-center gap-1.5 mb-1.5 px-1.5 py-0.5 rounded-md text-left"
-              style={{ background: selected ? `${s.color}26` : "transparent", marginLeft: -6, marginRight: -6 }}
+              className={`w-full flex items-center gap-1.5 mb-1.5 px-1.5 py-0.5 rounded-md text-left${s.key != null && !selected ? " hover:bg-stone-100" : ""}`}
+              style={{ background: selected ? `${s.color}26` : undefined, marginLeft: -6, marginRight: -6 }}
             >
               <div style={{ width: 10, height: 10, borderRadius: 2, background: s.color, flexShrink: 0 }} />
               <span className="text-[13px] text-stone-700 flex-1 min-w-0 truncate" style={{ fontWeight: selected ? 700 : 400 }}>
@@ -172,12 +172,12 @@ function ExplainModal({ title, onClose, children }) {
       <div className="bg-white rounded-2xl p-4 w-full" style={{ maxWidth: 340 }} onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-2">
           <div className="text-[17px] font-semibold text-stone-900">{title}</div>
-          <button onClick={onClose} aria-label="Close">
+          <button onClick={onClose} aria-label="Close" className="p-1.5 rounded-full hover:bg-stone-100">
             <X size={18} color="#78716c" />
           </button>
         </div>
         {children}
-        <button onClick={onClose} className="w-full py-2.5 rounded-lg text-center text-white text-[15px] font-semibold mt-1" style={{ background: PRIMARY }}>
+        <button onClick={onClose} className="btn-primary-dark w-full py-2.5 rounded-lg text-center text-white text-[15px] font-semibold mt-1">
           Got it
         </button>
       </div>
@@ -244,7 +244,7 @@ export default function CostsScreen({
       {effectiveYear != null ? (
         <>
           <div>
-            <button ref={yearBtnRef} onClick={() => setYearDropdownOpen(true)} className="binder-page-action" style={{ background: "#fff", color: "#16240F", border: "1px solid #E0E8D3" }}>
+            <button ref={yearBtnRef} onClick={() => setYearDropdownOpen(true)} className="binder-page-action border border-[#E0E8D3] hover:border-[#16240F]" style={{ background: "#fff", color: "#16240F" }}>
               {isAllYears ? "All years" : effectiveYear}
               <ChevronDown size={14} color="#78716c" />
             </button>

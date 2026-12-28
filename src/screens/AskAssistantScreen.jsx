@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ChevronLeft, Send, Sparkles, Menu, SquarePen, Trash2, X } from "lucide-react";
 import { PRIMARY, ACCENT_YELLOW, STATUS_COLOR, FREE_AI_CHAT_LIMIT } from "../lib/constants.js";
 import { askAssistant, loadAiUsage, uploadPhoto } from "../lib/db.js";
@@ -54,7 +55,7 @@ function Bubble({ role, content, images }) {
           </div>
         )}
         {isUser ? (
-          !!content && <div className="text-[15.5px]" style={{ color: "white", lineHeight: "19px" }}>{content}</div>
+          !!content && <div className="text-[15.5px]" style={{ color: "white", lineHeight: "24px" }}>{content}</div>
         ) : (
           <ChatMessageText text={content} />
         )}
@@ -65,20 +66,29 @@ function Bubble({ role, content, images }) {
 
 // Slide-over list of saved conversations (ChatGPT-style).
 function ConversationDrawer({ visible, conversations, activeId, onSelect, onNew, onDelete, onClose }) {
+  const [confirmId, setConfirmId] = useState(null);
+
+  useEffect(() => {
+    if (!visible) setConfirmId(null);
+  }, [visible]);
+
   if (!visible) return null;
-  return (
-    <div className="fixed inset-0 flex" style={{ zIndex: 50 }}>
+  // Portaled to <body>: this screen renders inside OverlayPanel's own
+  // backdrop, which (being position:fixed with its own z-index) caps every
+  // descendant's stacking at that level no matter its own z-index - so
+  // nested here, this drawer could never out-rank .web-rail's z-index.
+  return createPortal(
+    <div className="chat-drawer">
       <div className="bg-stone-50 flex flex-col" style={{ width: "80%", maxWidth: 320, paddingTop: 16 }}>
         <div className="flex items-center justify-between px-4 mb-3">
           <div className="text-[17px] font-semibold text-stone-900">Conversations</div>
-          <button onClick={onClose} aria-label="Close">
+          <button onClick={onClose} aria-label="Close" className="p-1.5 rounded-full hover:bg-stone-100">
             <X size={18} color="#78716c" />
           </button>
         </div>
         <button
           onClick={onNew}
-          className="flex items-center gap-2 mx-4 mb-3 px-3 py-2.5 rounded-lg text-white text-[15px] font-semibold"
-          style={{ background: PRIMARY }}
+          className="btn-primary-dark flex items-center gap-2 mx-4 mb-3 px-3 py-2.5 rounded-lg text-white text-[15px] font-semibold"
         >
           <SquarePen size={15} /> New chat
         </button>
@@ -86,31 +96,64 @@ function ConversationDrawer({ visible, conversations, activeId, onSelect, onNew,
           {conversations.length === 0 && <div className="px-2 py-3 text-[14.5px] text-stone-400">No saved conversations yet.</div>}
           {conversations.map((c) => {
             const selected = c.id === activeId;
+            const confirming = confirmId === c.id;
             return (
               <div
                 key={c.id}
-                onClick={() => onSelect(c.id)}
-                className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg mb-1 cursor-pointer"
-                style={{ background: selected ? "#E7EEDB" : "transparent" }}
+                onClick={() => (confirming ? setConfirmId(null) : onSelect(c.id))}
+                className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg mb-1 cursor-pointer hover:bg-stone-100"
+                style={{ background: confirming ? "#FEF3C7" : selected ? "#E7EEDB" : "transparent" }}
               >
-                <span className="text-[15px] flex-1 min-w-0 truncate" style={{ color: selected ? PRIMARY : "#44403c", fontWeight: selected ? 600 : 400 }}>
-                  {c.title}
-                </span>
-                <button onClick={(e) => { e.stopPropagation(); onDelete(c.id); }} aria-label="Delete conversation">
-                  <Trash2 size={14} color="#B8B4A8" />
-                </button>
+                {confirming ? (
+                  <>
+                    <span className="text-[14px] flex-1 min-w-0" style={{ color: "#92400E" }}>Delete this conversation?</span>
+                    <button
+                      onClick={(e) => { e.stopPropagation(); onDelete(c.id); setConfirmId(null); }}
+                      className="btn-danger text-[13px] font-semibold flex-shrink-0 px-2 py-1 rounded-md"
+                      style={{ color: "#fff" }}
+                    >
+                      Delete
+                    </button>
+                    <button
+                      onClick={(e) => { e.stopPropagation(); setConfirmId(null); }}
+                      className="text-[13px] font-semibold flex-shrink-0 px-2 py-1 rounded-md hover:bg-stone-200"
+                      style={{ color: "#44403c" }}
+                    >
+                      Cancel
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <span className="flex-1 min-w-0">
+                      <div className="text-[15px] truncate" style={{ color: selected ? PRIMARY : "#44403c", fontWeight: selected ? 600 : 400 }}>
+                        {c.title}
+                      </div>
+                      {c.updatedAt && (
+                        <div className="text-[12px] text-stone-400">
+                          {new Date(c.updatedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+                        </div>
+                      )}
+                    </span>
+                    <button onClick={(e) => { e.stopPropagation(); setConfirmId(c.id); }} aria-label="Delete conversation" className="p-1 rounded-md hover:bg-stone-200">
+                      <Trash2 size={14} color="#B8B4A8" />
+                    </button>
+                  </>
+                )}
               </div>
             );
           })}
         </div>
       </div>
       <button onClick={onClose} className="flex-1" style={{ background: "rgba(22,36,15,0.35)" }} aria-label="Close conversations" />
-    </div>
+    </div>,
+    document.body
   );
 }
 
-export default function AskAssistantScreen({ onBack, onUpgrade, name, isFreePlan, initialInput, autoSend, startNew, problemId, openProblem }) {
+export default function AskAssistantScreen({ onBack, onUpgrade, name, isFreePlan, initialInput, autoSend, startNew, problemId, openProblem, suggestedQuestions }) {
+  const exampleQuestions = suggestedQuestions?.length ? suggestedQuestions : EXAMPLE_QUESTIONS;
   const { messages, setMessages, conversations, activeId, startNewConversation, switchConversation, deleteConversation } = useChat();
+  const activeConversation = conversations.find((c) => c.id === activeId);
   const [input, setInput] = useState(autoSend ? "" : initialInput || "");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
@@ -176,7 +219,12 @@ export default function AskAssistantScreen({ onBack, onUpgrade, name, isFreePlan
       return;
     }
     if (startNew) startNewConversation({ problemId });
-    if (autoSend && initialInput) send(initialInput, { fresh: true });
+    // `fresh` must mirror `startNew`, not default true: now that the active
+    // conversation defaults to the most recent one (see chat-context.jsx)
+    // rather than always starting blank, an unconditional `fresh: true` here
+    // would silently drop that conversation's existing history the moment
+    // autoSend fires without also starting a new thread.
+    if (autoSend && initialInput) send(initialInput, { fresh: !!startNew });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only
   }, []);
 
@@ -238,7 +286,7 @@ export default function AskAssistantScreen({ onBack, onUpgrade, name, isFreePlan
   return (
     <div className="flex flex-col" style={{ height: "100%" }}>
       <div className="flex items-center justify-between mb-3">
-        <button onClick={onBack} className="flex items-center gap-1 text-[15px] text-stone-500">
+        <button onClick={onBack} className="flex items-center gap-1 text-[15px] text-stone-500 hover:text-stone-700">
           <ChevronLeft size={16} /> Home
         </button>
         <div className="flex items-center gap-1.5">
@@ -247,15 +295,25 @@ export default function AskAssistantScreen({ onBack, onUpgrade, name, isFreePlan
         </div>
         <div className="flex items-center gap-3" style={{ width: 60, justifyContent: "flex-end" }}>
           {messages.length > 0 && (
-            <button onClick={handleNewConversation} aria-label="New chat">
+            <button onClick={handleNewConversation} aria-label="New chat" className="p-1 rounded-md hover:bg-stone-100">
               <SquarePen size={18} color="#78716c" />
             </button>
           )}
-          <button onClick={() => setDrawerOpen(true)} aria-label="Conversations">
+          <button onClick={() => setDrawerOpen(true)} aria-label="Conversations" className="p-1 rounded-md hover:bg-stone-100">
             <Menu size={18} color="#78716c" />
           </button>
         </div>
       </div>
+
+      {activeConversation && messages.length > 0 && (
+        <button
+          onClick={() => setDrawerOpen(true)}
+          className="chat-active-title"
+          title="Open conversations"
+        >
+          Continuing: {activeConversation.title}
+        </button>
+      )}
 
       <ConversationDrawer
         visible={drawerOpen}
@@ -273,9 +331,9 @@ export default function AskAssistantScreen({ onBack, onUpgrade, name, isFreePlan
         {messages.length === 0 && !chatLocked && (
           <div className="mt-1">
             <div className="text-[15px] text-stone-500 mb-3">
-              Ask about your home's systems, upcoming maintenance, or anything else — I can see your logged data.
+              I can see your systems, tasks, and costs — ask me anything.
             </div>
-            {EXAMPLE_QUESTIONS.map((q) => (
+            {exampleQuestions.map((q) => (
               <button
                 key={q}
                 onClick={() => send(q)}
@@ -331,8 +389,9 @@ export default function AskAssistantScreen({ onBack, onUpgrade, name, isFreePlan
       <div className="flex items-center gap-2 pt-2" style={{ borderTop: chatLocked ? "none" : "1px solid #E0E8D3" }}>
         {photoUrls.length === 0 && (
           <label
-            className="rounded-full flex items-center justify-center cursor-pointer flex-shrink-0"
-            style={{ width: 40, height: 40, border: "1px solid #E0E8D3", background: "white", opacity: sending || chatLocked || photoUploading ? 0.5 : 1 }}
+            className="rounded-full flex items-center justify-center cursor-pointer flex-shrink-0 border border-[#E0E8D3] hover:border-[#16240F]"
+            style={{ width: 40, height: 40, background: "white", opacity: sending || chatLocked || photoUploading ? 0.5 : 1 }}
+            aria-label="Attach photo"
           >
             <span style={{ fontSize: 20, color: PRIMARY, fontWeight: 600 }}>{photoUploading ? "…" : "+"}</span>
             <input type="file" accept="image/*" onChange={handleAttachPhoto} disabled={sending || chatLocked || photoUploading} className="hidden" />
@@ -342,6 +401,7 @@ export default function AskAssistantScreen({ onBack, onUpgrade, name, isFreePlan
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder={chatLocked ? "No free questions left today" : "Ask anything..."}
+          aria-label="Ask anything"
           className="flex-1 min-w-0 px-3.5 py-2.5 rounded-full text-[15.5px]"
           style={{ border: "1px solid #E0E8D3", background: chatLocked ? "#F0F0EA" : "white" }}
           onKeyDown={(e) => { if (e.key === "Enter") send(input); }}
@@ -350,8 +410,9 @@ export default function AskAssistantScreen({ onBack, onUpgrade, name, isFreePlan
         <button
           onClick={() => send(input)}
           disabled={sending || chatLocked || (!input.trim() && photoUrls.length === 0)}
-          className="rounded-full flex items-center justify-center flex-shrink-0"
-          style={{ width: 40, height: 40, background: PRIMARY, opacity: sending || chatLocked || (!input.trim() && photoUrls.length === 0) ? 0.5 : 1 }}
+          className="btn-primary-dark rounded-full flex items-center justify-center flex-shrink-0"
+          style={{ width: 40, height: 40, opacity: sending || chatLocked || (!input.trim() && photoUrls.length === 0) ? 0.5 : 1 }}
+          aria-label="Send"
         >
           <Send size={17} color="white" />
         </button>

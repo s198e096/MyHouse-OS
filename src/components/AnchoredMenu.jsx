@@ -7,7 +7,20 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 // anchor if there isn't room below) before paint - no visible jump.
 export default function AnchoredMenu({ open, anchorEl, onClose, align = "end", width = 280, label, children }) {
   const menuRef = useRef(null);
+  const openerRef = useRef(null);
   const [pos, setPos] = useState({ top: -9999, left: -9999 });
+
+  // Mirrors OverlayPanel/useFocusTrap's return-focus behavior: without this,
+  // dismissing a menu (Escape or outside-click) left focus nowhere, so the
+  // next Tab jumped to the top of the page instead of back to whatever
+  // opened the menu.
+  useEffect(() => {
+    if (!open) return;
+    openerRef.current = document.activeElement;
+    return () => {
+      openerRef.current?.focus?.();
+    };
+  }, [open]);
 
   useLayoutEffect(() => {
     if (!open || !anchorEl || !menuRef.current) return;

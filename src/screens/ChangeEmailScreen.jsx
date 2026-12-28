@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ChevronLeft } from "lucide-react";
-import { PRIMARY, STATUS_COLOR } from "../lib/constants.js";
+import { STATUS_COLOR } from "../lib/constants.js";
 import { supabase } from "../lib/supabase.js";
 import { checkSignupAvailability } from "../lib/db.js";
 
@@ -59,7 +59,7 @@ export default function ChangeEmailScreen({ currentEmail, onBack }) {
 
   return (
     <div>
-      <button onClick={onBack} disabled={saving} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500">
+      <button onClick={onBack} disabled={saving} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500 hover:text-stone-700">
         <ChevronLeft size={16} /> Account Details
       </button>
 
@@ -73,7 +73,7 @@ export default function ChangeEmailScreen({ currentEmail, onBack }) {
             both links have been confirmed. If you didn&apos;t request this change, you can safely ignore both
             emails.
           </div>
-          <button onClick={onBack} className="w-full py-3 rounded-lg text-center text-white text-[15.5px] font-semibold" style={{ background: PRIMARY }}>
+          <button onClick={onBack} className="btn-primary-dark w-full py-3 rounded-lg text-center text-white text-[15.5px] font-semibold">
             Done
           </button>
         </>
@@ -109,8 +109,8 @@ export default function ChangeEmailScreen({ currentEmail, onBack }) {
           <button
             onClick={handleSubmit}
             disabled={saving}
-            className="w-full py-3 rounded-lg text-center text-white text-[15.5px] font-semibold"
-            style={{ background: PRIMARY, opacity: saving ? 0.6 : 1 }}
+            className="btn-primary-dark w-full py-3 rounded-lg text-center text-white text-[15.5px] font-semibold"
+            style={{ opacity: saving ? 0.6 : 1 }}
           >
             {saving ? "Please wait..." : "Send confirmation links"}
           </button>

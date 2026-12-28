@@ -131,7 +131,7 @@ export default function CompleteTaskScreen({ task, sys, onBack, onComplete }) {
 
   return (
     <div>
-      <button onClick={guard(onBack)} disabled={saving} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500">
+      <button onClick={guard(onBack)} disabled={saving} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500 hover:text-stone-700">
         <ChevronLeft size={16} /> Tasks
       </button>
 
@@ -170,8 +170,8 @@ export default function CompleteTaskScreen({ task, sys, onBack, onComplete }) {
           <button
             onClick={() => finish(noCostTimeHours ? { diy: true, timeSpentHours: noCostTimeHours, partsCost: null, laborCost: null, vendor: null } : null)}
             disabled={saving}
-            className="w-full py-2.5 rounded-lg text-center text-white text-[15.5px] font-semibold mb-6"
-            style={{ background: PRIMARY, opacity: saving ? 0.6 : 1 }}
+            className="btn-primary-dark w-full py-2.5 rounded-lg text-center text-white text-[15.5px] font-semibold mb-6"
+            style={{ opacity: saving ? 0.6 : 1 }}
           >
             {saving ? "Saving..." : noCostTimeHours ? "Complete task" : "Complete without details"}
           </button>
@@ -246,8 +246,8 @@ export default function CompleteTaskScreen({ task, sys, onBack, onComplete }) {
                   finish({ partsCost, laborCost: diy ? "" : laborCost, diy, timeSpentHours: toHours(timeSpent, timeUnit), vendor, receiptPhotoUrl });
                 }}
                 disabled={saving}
-                className="w-full py-2.5 rounded-lg text-center text-white text-[15.5px] font-semibold mb-6"
-                style={{ background: PRIMARY, opacity: saving ? 0.6 : 1 }}
+                className="btn-primary-dark w-full py-2.5 rounded-lg text-center text-white text-[15.5px] font-semibold mb-6"
+                style={{ opacity: saving ? 0.6 : 1 }}
               >
                 {saving ? "Saving..." : costCheck && costCheck.level !== "blocked" ? "Complete anyway" : "Complete task"}
               </button>

@@ -166,11 +166,49 @@ html, body {
   max-width: 1480px;
 }
 
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.skeleton-block {
+  background: #E7EBDD;
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
 .web-shell a:focus-visible,
 .web-shell button:focus-visible {
   outline: 2px solid #16240F;
   outline-offset: 2px;
   border-radius: 4px;
+}
+
+/* The shell-wide dark outline above is nearly invisible against the rail's
+   own Deep Moss background - same source-order-wins specificity, placed
+   after it, with the rail's own light accent instead. */
+.web-rail a:focus-visible,
+.web-rail button:focus-visible {
+  outline: 2px solid #F3EA6B;
+  outline-offset: 2px;
+}
+
+/* Shared hover for filled buttons whose background is set inline (via the
+   PRIMARY/danger JS constants) - an inline style always wins over a plain
+   CSS background rule, so these need a class rather than a bare :hover. */
+.btn-primary-dark {
+  background: #16240F;
+}
+
+.btn-primary-dark:hover:not(:disabled) {
+  background: #0F1A0A;
+}
+
+.btn-danger {
+  background: #B91C1C;
+}
+
+.btn-danger:hover {
+  background: #991B1B;
 }
 
 /* --- Pre-auth shell (sign in / sign up / reset) --------------------------
@@ -269,10 +307,12 @@ html, body {
 }
 
 .binder-tab-tasks {
-  /* Darkened from the status-yellow token to clear 4.5:1 text contrast
-     against this chip's background (was 3.2:1). */
-  color: #92400E;
-  background: #FAEEDA;
+  /* A warm orange, not the status-yellow token used for "overdue" pills:
+     this chip means "this card is Tasks," not "something's wrong," and the
+     two were pixel-identical before (same reasoning Costs already got,
+     below, moving off Systems' green). */
+  color: #9A3412;
+  background: #FFEDD5;
 }
 
 .binder-tab-systems {
@@ -302,7 +342,9 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 22px;
-  max-width: 1320px;
+  /* Matches .web-main's own content width so wide viewports don't leave an
+     unstyled gutter past the card grid. */
+  max-width: 1480px;
 }
 
 .binder-topbar {
@@ -340,8 +382,150 @@ html, body {
   border-color: #16240F;
 }
 
-.binder-cover {
+/* The flagship entry point: previously one unlabeled item inside the
+   "What would you like to do?" menu, now a standing invitation of its own
+   between the topbar and the property cover. */
+.binder-ask-ai {
   position: relative;
+  background: #fff;
+  border: 1px solid #E0E8D3;
+  border-radius: 18px;
+  padding: 24px 26px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.binder-tab-ai {
+  color: #16240F;
+  background: #F3EA6B;
+}
+
+.binder-ask-ai-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 4px 6px;
+  margin: -4px -6px;
+  border-radius: 10px;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.binder-ask-ai-head:hover {
+  background: #F5F8F0;
+}
+
+.binder-ask-ai-icon {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: #FEFCE8;
+  border: 1.5px solid #F3EA6B;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.binder-ask-ai-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #16240F;
+}
+
+.binder-ask-ai-sub {
+  font-size: 13.5px;
+  color: #78716C;
+  margin-top: 2px;
+}
+
+.binder-ask-ai-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.binder-ask-ai-input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 16px;
+  border-radius: 999px;
+  border: 1px solid #E0E8D3;
+  background: #F5F8F0;
+  font-size: 15px;
+  color: #1C1917;
+}
+
+.binder-ask-ai-input:focus {
+  outline: none;
+  background: #fff;
+  border-color: #16240F;
+}
+
+.binder-ask-ai-newchat {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid #E0E8D3;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.binder-ask-ai-newchat:hover {
+  border-color: #16240F;
+}
+
+.binder-ask-ai-send {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  background: #16240F;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.binder-ask-ai-send:hover:not(:disabled) {
+  background: #0F1A0A;
+}
+
+.binder-ask-ai-send:disabled {
+  opacity: 0.4;
+}
+
+.binder-ask-ai-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.binder-ask-ai-chip {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #16240F;
+  background: #F3EA6B;
+  border-radius: 14px;
+  padding: 8px 14px;
+  max-width: 340px;
+  text-align: left;
+  line-height: 1.35;
+}
+
+.binder-ask-ai-chip:hover {
+  opacity: 0.85;
+}
+
+.binder-cover {
   background: #fff;
   border: 1px solid #E0E8D3;
   border-radius: 18px;
@@ -350,22 +534,6 @@ html, body {
   justify-content: space-between;
   align-items: center;
   gap: 24px;
-}
-
-.binder-cover-stamp {
-  position: absolute;
-  top: 16px;
-  right: 22px;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-  color: #5C5518;
-  background: #FEFCE8;
-  border: 1.5px solid #F3EA6B;
-  border-radius: 5px;
-  padding: 4px 9px 3px;
-  transform: rotate(3deg);
 }
 
 .binder-cover-main {
@@ -407,10 +575,59 @@ html, body {
   font-variant-numeric: tabular-nums;
 }
 
-.binder-cover-lbl {
+.binder-cover-lbl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   font-size: 13.5px;
   color: #78716C;
   margin-top: 2px;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.binder-cover-lbl-btn:hover {
+  color: #16240F;
+  text-decoration: underline;
+}
+
+/* Grid-rows collapse so revealing the explanation animates its height
+   instead of snapping the card grid below it down in one frame. */
+.binder-cover-value-info-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.18s ease;
+  max-width: 230px;
+  margin-left: auto;
+}
+
+.binder-cover-value-info-wrap.open {
+  grid-template-rows: 1fr;
+}
+
+.binder-cover-value-info {
+  overflow: hidden;
+  min-height: 0;
+  font-size: 12.5px;
+  color: #78716C;
+  line-height: 1.5;
+}
+
+.binder-cover-value-info-wrap.open .binder-cover-value-info {
+  margin-top: 6px;
+}
+
+.binder-cover-value-link {
+  color: #16240F;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.binder-cover-value-link:hover {
+  color: #0F1A0A;
 }
 
 .binder-grid {
@@ -496,6 +713,10 @@ html, body {
   justify-content: center;
 }
 
+.binder-row-check:hover {
+  background: #DCEACB;
+}
+
 .binder-row-icon {
   flex-shrink: 0;
   width: 34px;
@@ -511,6 +732,15 @@ html, body {
   flex: 1;
   min-width: 0;
   text-align: left;
+}
+
+/* The row itself tints when its clickable body is hovered, so the whole row
+   reads as interactive rather than just the text inside it. Scoped to the
+   `<button>` variant only - this class is reused on a plain, non-clickable
+   `<div>` for rows like Costs that have nothing to click. */
+.binder-row:has(> button.binder-row-body:hover) {
+  background: #F5F8F0;
+  border-radius: 8px;
 }
 
 .binder-row-title {
@@ -552,6 +782,11 @@ html, body {
 
 .binder-row-button {
   width: 100%;
+}
+
+.binder-row-button:hover {
+  background: #F5F8F0;
+  border-radius: 8px;
 }
 
 /* Shared page scaffold for every web tab beyond Home: a title + primary
@@ -628,6 +863,10 @@ html, body {
   text-align: left;
 }
 
+.binder-stat:hover {
+  border-color: #16240F;
+}
+
 .binder-stat-label {
   display: flex;
   align-items: center;
@@ -658,6 +897,11 @@ html, body {
   font-size: 14.5px;
   font-weight: 600;
   color: #78716C;
+}
+
+.binder-segment-item:hover:not(.binder-segment-item-active) {
+  background: #F5F8F0;
+  color: #16240F;
 }
 
 .binder-segment-item-active {
@@ -719,9 +963,15 @@ html, body {
 
 .overlay-panel-close {
   position: absolute;
-  top: 20px;
-  right: 26px;
+  top: 14px;
+  right: 20px;
   flex-shrink: 0;
+  padding: 6px;
+  border-radius: 999px;
+}
+
+.overlay-panel-close:hover {
+  background: #F1F3EC;
 }
 
 @media (max-width: 640px) {
@@ -729,6 +979,38 @@ html, body {
   .overlay-panel-wide {
     max-width: 100%;
   }
+}
+
+/* Names the conversation being continued right under the header, so
+   resuming the last-active thread silently (see chat-context.jsx) doesn't
+   leave the user guessing which one they're in - tapping it opens the
+   drawer to switch. */
+.chat-active-title {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #78716C;
+  background: #F5F8F0;
+  border-radius: 8px;
+  padding: 6px 10px;
+  margin-bottom: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The chat screen's own conversations drawer: a full-viewport slide-over
+   (its list sits flush to the left edge), so on the web shell it needs a
+   z-index above .web-rail's 70 - otherwise the rail (deliberately raised
+   above the overlay panel's own z-index 60 so it stays clickable while a
+   panel is open) paints over the drawer's list at that same left edge. */
+.chat-drawer {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  z-index: 80;
 }
 
 /* Anchored menu: the desktop replacement for the mobile action-sheet
@@ -762,8 +1044,40 @@ html, body {
   background: #F5F8F0;
 }
 
-.anchored-menu-item[disabled] {
-  opacity: 0.55;
+.anchored-menu-group-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  /* The app's standard secondary-text gray (clears 4.5:1 on white/Linen) -
+     the lighter #A8A296 tried here previously failed contrast, caught live
+     by the anti-pattern detector. */
+  color: #78716C;
+  padding: 8px 10px 4px;
+}
+
+.anchored-menu-label-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.anchored-menu-badge {
+  flex-shrink: 0;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: #78716C;
+  background: #F1F3EC;
+  border-radius: 999px;
+  padding: 2px 7px;
+}
+
+.anchored-menu-divider {
+  height: 1px;
+  background: #F1F3EC;
+  margin: 6px 4px;
 }
 
 .anchored-menu-icon {
@@ -781,6 +1095,48 @@ html, body {
   font-size: 15.5px;
   font-weight: 600;
   color: #1C1917;
+}
+
+.anchored-menu-confirm {
+  padding: 10px;
+  background: #FEF3C7;
+  border-radius: 10px;
+}
+
+.anchored-menu-confirm-text {
+  font-size: 14px;
+  color: #92400E;
+  margin-bottom: 8px;
+}
+
+.anchored-menu-confirm-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.anchored-menu-confirm-delete {
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: #B91C1C;
+  border-radius: 6px;
+  padding: 5px 12px;
+}
+
+.anchored-menu-confirm-delete:hover {
+  background: #991B1B;
+}
+
+.anchored-menu-confirm-cancel {
+  font-size: 13px;
+  font-weight: 600;
+  color: #44403C;
+  padding: 5px 12px;
+  border-radius: 6px;
+}
+
+.anchored-menu-confirm-cancel:hover {
+  background: #F1F3EC;
 }
 
 .anchored-menu-desc {
@@ -847,5 +1203,11 @@ html, body {
   }
   .binder-grid {
     grid-template-columns: 1fr;
+  }
+  .binder-ask-ai {
+    padding: 20px 18px 16px;
+  }
+  .binder-ask-ai-chip {
+    max-width: 100%;
   }
 }

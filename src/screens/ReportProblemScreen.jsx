@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { PRIMARY, CATEGORY_META, systemShortName, systemIcon } from "../lib/constants.js";
+import { CATEGORY_META, systemShortName, systemIcon } from "../lib/constants.js";
 import { useLeaveGuard } from "../lib/use-leave-guard.jsx";
 
 // Two steps: pick which system, then describe what's wrong. Submitting hands
@@ -27,7 +27,7 @@ export default function ReportProblemScreen({ systems, onBack, onSubmit }) {
   if (!selected) {
     return (
       <div>
-        <button onClick={guard(onBack)} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500">
+        <button onClick={guard(onBack)} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500 hover:text-stone-700">
           <ChevronLeft size={16} /> Home
         </button>
         <div className="text-[19px] font-semibold text-stone-900 mb-1">Report a problem</div>
@@ -67,7 +67,7 @@ export default function ReportProblemScreen({ systems, onBack, onSubmit }) {
   const Icon = systemIcon(selected);
   return (
     <div>
-      <button onClick={() => setSelected(null)} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500">
+      <button onClick={() => setSelected(null)} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500 hover:text-stone-700">
         <ChevronLeft size={16} /> Back
       </button>
       <div className="text-[19px] font-semibold text-stone-900 mb-4">Report a problem</div>
@@ -92,8 +92,8 @@ export default function ReportProblemScreen({ systems, onBack, onSubmit }) {
       <button
         onClick={handleSubmit}
         disabled={!description.trim() || submitting}
-        className="w-full py-3 rounded-lg text-center text-white text-[15.5px] font-semibold"
-        style={{ background: PRIMARY, opacity: !description.trim() || submitting ? 0.5 : 1 }}
+        className="btn-primary-dark w-full py-3 rounded-lg text-center text-white text-[15.5px] font-semibold"
+        style={{ opacity: !description.trim() || submitting ? 0.5 : 1 }}
       >
         {submitting ? "Submitting..." : "Submit and chat with AI"}
       </button>

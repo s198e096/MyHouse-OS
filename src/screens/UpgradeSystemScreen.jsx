@@ -13,7 +13,7 @@ export default function UpgradeSystemScreen({ systems, onBack, onPickNew, onPick
   if (choosingReplacement) {
     return (
       <div>
-        <button onClick={() => setChoosingReplacement(false)} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500">
+        <button onClick={() => setChoosingReplacement(false)} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500 hover:text-stone-700">
           <ChevronLeft size={16} /> Back
         </button>
         <div className="text-[19px] font-semibold text-stone-900 mb-1">Which system is this replacing?</div>
@@ -27,7 +27,7 @@ export default function UpgradeSystemScreen({ systems, onBack, onPickNew, onPick
               <button
                 key={s.id}
                 onClick={() => onPickReplacement(s)}
-                className="w-full flex items-center justify-between py-2.5"
+                className="w-full flex items-center justify-between py-2.5 px-1.5 -mx-1.5 rounded-md hover:bg-stone-50"
                 style={{ borderBottom: "1px solid #E7EEDB" }}
               >
                 <div className="flex items-center gap-3 min-w-0">
@@ -52,7 +52,7 @@ export default function UpgradeSystemScreen({ systems, onBack, onPickNew, onPick
 
   return (
     <div>
-      <button onClick={onBack} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500">
+      <button onClick={onBack} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500 hover:text-stone-700">
         <ChevronLeft size={16} /> Home
       </button>
       <div className="text-[19px] font-semibold text-stone-900 mb-1">Upgrade a system</div>
@@ -60,14 +60,13 @@ export default function UpgradeSystemScreen({ systems, onBack, onPickNew, onPick
 
       <button
         onClick={() => setChoosingReplacement(true)}
-        className="w-full text-left rounded-xl bg-white p-4 mb-3"
-        style={{ border: "1px solid #E0E8D3" }}
+        className="w-full text-left rounded-xl bg-white p-4 mb-3 border border-[#E0E8D3] hover:border-[#16240F]"
       >
         <div className="text-[16px] font-semibold text-stone-900 mb-1">Yes, replacing one I track</div>
         <div className="text-[13.5px] text-stone-500">Pick which one — it&apos;ll be archived once the new one is saved.</div>
       </button>
 
-      <button onClick={onPickNew} className="w-full text-left rounded-xl bg-white p-4 mb-3" style={{ border: "1px solid #E0E8D3" }}>
+      <button onClick={onPickNew} className="w-full text-left rounded-xl bg-white p-4 mb-3 border border-[#E0E8D3] hover:border-[#16240F]">
         <div className="text-[16px] font-semibold text-stone-900 mb-1">No, it&apos;s a new system</div>
         <div className="text-[13.5px] text-stone-500">Nothing to retire — adds it like any other system.</div>
       </button>

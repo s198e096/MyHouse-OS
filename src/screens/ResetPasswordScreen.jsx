@@ -54,8 +54,8 @@ export default function ResetPasswordScreen({ onDone }) {
       <button
         onClick={handleSubmit}
         disabled={loading}
-        className="w-full py-3 rounded-[10px] text-[14px] font-bold"
-        style={{ background: PRIMARY, color: "white", opacity: loading ? 0.6 : 1 }}
+        className="btn-primary-dark w-full py-3 rounded-[10px] text-[14px] font-bold"
+        style={{ color: "white", opacity: loading ? 0.6 : 1 }}
       >
         {loading ? "Saving..." : "Save new password"}
       </button>

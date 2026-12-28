@@ -32,7 +32,7 @@ export default function ImportTasksScreen({ systems, tasks, onBack, onImport }) 
   if (!sys) {
     return (
       <div>
-        <button onClick={onBack} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500">
+        <button onClick={onBack} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500 hover:text-stone-700">
           <ChevronLeft size={16} /> Tasks
         </button>
         <div className="text-[19px] font-semibold text-stone-900 mb-1">Import tasks</div>
@@ -44,7 +44,7 @@ export default function ImportTasksScreen({ systems, tasks, onBack, onImport }) 
               <button
                 key={s.id}
                 onClick={() => setSys(s)}
-                className="w-full flex items-center gap-3 py-2.5 text-left"
+                className="w-full flex items-center gap-3 py-2.5 px-1.5 -mx-1.5 text-left rounded-md hover:bg-stone-50"
                 style={{ borderBottom: i < systems.length - 1 ? "1px solid #E7EEDB" : "none" }}
               >
                 <div className="rounded-lg p-2 flex-shrink-0" style={{ background: "#F5F8F0" }}>
@@ -83,7 +83,7 @@ export default function ImportTasksScreen({ systems, tasks, onBack, onImport }) 
 
   return (
     <div>
-      <button onClick={() => setSys(null)} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500">
+      <button onClick={() => setSys(null)} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500 hover:text-stone-700">
         <ChevronLeft size={16} /> Back
       </button>
       <div className="text-[19px] font-semibold text-stone-900 mb-1">{systemShortName(sys)}</div>
@@ -101,7 +101,7 @@ export default function ImportTasksScreen({ systems, tasks, onBack, onImport }) 
               return (
                 <div key={def.title} style={{ borderBottom: i < suggestions.length - 1 ? "1px solid #E7EEDB" : "none" }}>
                   <div className="w-full flex items-start justify-between py-2.5">
-                    <button onClick={() => toggle(def.title)} className="flex items-start gap-2.5 flex-1 min-w-0 text-left">
+                    <button onClick={() => toggle(def.title)} className="flex items-start gap-2.5 flex-1 min-w-0 text-left rounded-md hover:bg-stone-50">
                       <div
                         className="flex items-center justify-center rounded flex-shrink-0"
                         style={{ width: 20, height: 20, background: checked ? PRIMARY : "white", border: checked ? "none" : "1px solid #D8D5CB", marginTop: 1 }}
@@ -110,7 +110,7 @@ export default function ImportTasksScreen({ systems, tasks, onBack, onImport }) 
                       </div>
                       <div className="text-[15.5px] text-stone-800 flex-1 min-w-0">{def.title}</div>
                     </button>
-                    <button onClick={() => setEditingTitle(def.title)} className="flex items-center gap-1 pl-2 flex-shrink-0">
+                    <button onClick={() => setEditingTitle(def.title)} className="flex items-center gap-1 pl-2 flex-shrink-0 rounded-md hover:bg-stone-100">
                       <span className="text-[13px] text-stone-500">{recurrenceLabel(recurrenceOverrides[def.title] || def.recurrence)}</span>
                       <ChevronDown size={12} color="#78716c" />
                     </button>
@@ -163,8 +163,8 @@ export default function ImportTasksScreen({ systems, tasks, onBack, onImport }) 
           <button
             onClick={handleImport}
             disabled={selected.size === 0 || !startDate || importing}
-            className="w-full py-2.5 rounded-lg text-center text-white text-[15.5px] font-semibold mb-6"
-            style={{ background: PRIMARY, opacity: selected.size === 0 || !startDate || importing ? 0.5 : 1 }}
+            className="btn-primary-dark w-full py-2.5 rounded-lg text-center text-white text-[15.5px] font-semibold mb-6"
+            style={{ opacity: selected.size === 0 || !startDate || importing ? 0.5 : 1 }}
           >
             {importing ? "Importing..." : `Import ${selected.size} task${selected.size === 1 ? "" : "s"}`}
           </button>

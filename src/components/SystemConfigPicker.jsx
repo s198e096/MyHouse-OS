@@ -56,14 +56,14 @@ export default function SystemConfigPicker({ category, type, onPick, title, subt
         <div className="rounded-lg p-3 mb-1" style={{ background: "#EAF1F8" }}>
           <div className="text-[14.5px] mb-3" style={{ color: "#3B5169" }}>{current.text}</div>
           <div className="flex gap-2">
-            <button type="button" onClick={() => answer(true)} className="flex-1 py-2 rounded-lg text-center text-[15px] font-semibold text-white" style={{ background: PRIMARY }}>
+            <button type="button" onClick={() => answer(true)} className="btn-primary-dark flex-1 py-2 rounded-lg text-center text-[15px] font-semibold text-white">
               Yes
             </button>
-            <button type="button" onClick={() => answer(false)} className="flex-1 py-2 rounded-lg text-center bg-white text-[15px] font-semibold text-stone-700" style={{ border: "1px solid #E0E8D3" }}>
+            <button type="button" onClick={() => answer(false)} className="flex-1 py-2 rounded-lg text-center bg-white text-[15px] font-semibold text-stone-700 border border-[#E0E8D3] hover:border-[#16240F]">
               No
             </button>
           </div>
-          <button type="button" onClick={back} className="mt-2 text-[13.5px] text-stone-500">
+          <button type="button" onClick={back} className="mt-2 text-[13.5px] text-stone-500 hover:text-stone-700">
             {history.length === 0 ? "Cancel" : "Back"}
           </button>
         </div>
@@ -77,10 +77,10 @@ export default function SystemConfigPicker({ category, type, onPick, title, subt
                 key={o.key}
                 type="button"
                 onClick={() => onPick(o.key)}
-                className="w-full flex items-center justify-between py-2 px-2.5 mb-1 rounded-lg text-left"
+                className={`w-full flex items-center justify-between py-2 px-2.5 mb-1 rounded-lg text-left${selected || isSuggested ? "" : " border border-[#E0E8D3] hover:border-[#16240F]"}`}
                 style={{
                   background: isSuggested && !selected ? ACCENT_YELLOW : selected ? "#F5F8F0" : "white",
-                  border: selected || isSuggested ? `1.5px solid ${PRIMARY}` : "1px solid #E0E8D3",
+                  border: selected || isSuggested ? `1.5px solid ${PRIMARY}` : undefined,
                 }}
               >
                 <span className="flex-1 min-w-0">
@@ -97,7 +97,7 @@ export default function SystemConfigPicker({ category, type, onPick, title, subt
               reset();
               setGuiding(true);
             }}
-            className="flex items-center gap-1.5 mt-1 py-1"
+            className="flex items-center gap-1.5 mt-1 py-1 hover:underline"
           >
             <HelpCircle size={14} color={PRIMARY} />
             <span className="text-[14.5px] font-semibold" style={{ color: PRIMARY }}>Not sure? Help me choose</span>

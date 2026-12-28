@@ -40,7 +40,7 @@ export default function ExpenseLogScreen({ expenses, systemById, filterSystemId,
 
   return (
     <div>
-      <button onClick={onBack} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500">
+      <button onClick={onBack} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500 hover:text-stone-700">
         <ChevronLeft size={16} /> Costs
       </button>
       <div className="text-[19px] font-semibold text-stone-900 mb-3">Expense log</div>
@@ -48,8 +48,7 @@ export default function ExpenseLogScreen({ expenses, systemById, filterSystemId,
       {hasFilter && (
         <button
           onClick={() => setClearedFilter(true)}
-          className="flex items-center gap-1.5 rounded-full px-3 py-1.5 mb-3"
-          style={{ background: "white", border: "1px solid #E0E8D3" }}
+          className="flex items-center gap-1.5 rounded-full px-3 py-1.5 mb-3 bg-white border border-[#E0E8D3] hover:border-[#16240F]"
         >
           <span className="text-[14.5px] font-semibold text-stone-700">{filterLabel}</span>
           <X size={13} color="#78716c" />

@@ -9,7 +9,7 @@ export default function LedgerRow({ label, sub, value, valueColor, onClick, chev
   return (
     <Wrapper
       onClick={onClick}
-      className="w-full flex items-baseline justify-between py-2.5 text-left"
+      className={`w-full flex items-baseline justify-between py-2.5 px-1.5 -mx-1.5 text-left rounded-md${onClick ? " hover:bg-stone-50" : ""}`}
       style={{ borderBottom: "1px solid #E7EEDB" }}
     >
       <div className="min-w-0 flex-1">

@@ -60,7 +60,7 @@ export default function DeleteAccountScreen({ email, plan, counts, onBack, onDel
 
   return (
     <div>
-      <button onClick={onBack} disabled={deleting} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500">
+      <button onClick={onBack} disabled={deleting} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500 hover:text-stone-700">
         <ChevronLeft size={16} /> Account
       </button>
 

@@ -39,7 +39,14 @@ export function ChatProvider({ userId, children }) {
       return [];
     }
   });
-  const [activeId, setActiveId] = useState(null);
+  // Defaults to the most recently used conversation rather than a blank
+  // slate: a fresh question asked from anywhere other than an explicit
+  // "start new" path (see startNewConversation) continues that thread
+  // instead of silently forking a new, near-duplicate one.
+  const [activeId, setActiveId] = useState(() => {
+    const mostRecent = conversations.reduce((latest, c) => (!latest || c.updatedAt > latest.updatedAt ? c : latest), null);
+    return mostRecent?.id ?? null;
+  });
   const loaded = true;
   // Mirrors activeId for use inside setMessages, which needs the current
   // value synchronously rather than whatever it closed over at render time.

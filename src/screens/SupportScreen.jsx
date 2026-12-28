@@ -13,7 +13,7 @@ export default function SupportScreen({ onBack, onContact, onReportBug, onFeedba
 
   return (
     <div>
-      <button onClick={onBack} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500">
+      <button onClick={onBack} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500 hover:text-stone-700">
         <ChevronLeft size={16} /> Account
       </button>
 
@@ -24,7 +24,7 @@ export default function SupportScreen({ onBack, onContact, onReportBug, onFeedba
           <button
             key={key}
             onClick={handlers[key]}
-            className="w-full flex items-center justify-between py-3 text-left"
+            className="w-full flex items-center justify-between py-3 px-1.5 -mx-1.5 text-left rounded-md hover:bg-stone-50"
             style={{ borderBottom: i < ROWS.length - 1 ? "1px solid #E7EEDB" : "none" }}
           >
             <div className="flex-1 min-w-0 pr-2">
