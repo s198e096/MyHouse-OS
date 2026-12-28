@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { TAB_ORDER, FREE_SYSTEM_LIMIT, FILTER_OPTIONS, systemName } from "../lib/constants.js";
+import { TAB_ORDER, FREE_SYSTEM_LIMIT, FILTER_OPTIONS, systemName, PRIMARY } from "../lib/constants.js";
 import { TODAY, CURRENT_YEAR, daysUntil, yearOf, computeForecast, nextDueAfterCompletion } from "../lib/forecast.js";
 import { supabase } from "../lib/supabase.js";
 import { FILTER_TASK_TITLE } from "../lib/filterReminder.js";
@@ -84,6 +84,40 @@ function AnimatedScreen({ direction, children }) {
       onAnimationEnd={() => setAnimating(false)}
     >
       {children}
+    </div>
+  );
+}
+
+// Shown in place of the binder shell while the initial data load resolves,
+// so cold load shows the shape of the page coming together instead of a
+// blank white screen for 1-2s.
+function HomeSkeleton() {
+  const dark = { background: "rgba(255,255,255,0.12)" };
+  return (
+    <div className="web-shell">
+      <div className="web-rail" style={{ background: PRIMARY }}>
+        <div className="skeleton-block" style={{ ...dark, height: 17, width: 104, margin: "0 26px 26px", borderRadius: 4 }} />
+        <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 26px" }}>
+              <div className="skeleton-block" style={{ ...dark, width: 17, height: 17, borderRadius: 5 }} />
+              <div className="skeleton-block" style={{ ...dark, height: 12, width: 64, borderRadius: 4 }} />
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="web-main">
+        <div className="binder-home">
+          <div className="skeleton-block" style={{ height: 26, width: 110, borderRadius: 8 }} />
+          <div className="skeleton-block" style={{ height: 150, borderRadius: 18 }} />
+          <div className="skeleton-block" style={{ height: 96, borderRadius: 18 }} />
+          <div className="binder-grid">
+            <div className="skeleton-block" style={{ height: 220, borderRadius: 14 }} />
+            <div className="skeleton-block" style={{ height: 220, borderRadius: 14 }} />
+            <div className="skeleton-block" style={{ height: 220, borderRadius: 14 }} />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -745,7 +779,7 @@ export default function MyHouseOS() {
     );
   }
 
-  if (!dataLoaded) return null;
+  if (!dataLoaded) return <HomeSkeleton />;
 
   // Every formItem kind reachable from anywhere maps to the same screen
   // component whether it's shown full-screen (legacy app-shell, below) or
@@ -803,6 +837,7 @@ export default function MyHouseOS() {
                 startNew={formItem.startNew}
                 problemId={formItem.problemId}
                 openProblem={formItem.openProblem}
+                suggestedQuestions={formItem.suggestedQuestions}
               />
             </ChatProvider>
           ) : formItem?.kind === "reportProblem" ? (
@@ -912,11 +947,13 @@ export default function MyHouseOS() {
               profile={profile}
               onOpenAccount={() => goToTab("account")}
               onOpenAssistant={openAskAssistant}
+              onOpenHouseDetails={openHouseDetails}
               onCompleteTask={openCompleteTask}
               onEditTask={(t) => openEdit("task", t)}
+              onDeleteTask={deleteTask}
               onSelectSystem={openSystem}
               onNavigate={(target) => {
-                if (target === "tasks" || target === "systems") goToTab(target);
+                if (target === "tasks" || target === "systems" || target === "costs") goToTab(target);
                 else if (target === "expense") openAdd("expense");
                 else if (target === "upgrade") openUpgradeSystem();
                 else if (target === "report") openHouseReports();

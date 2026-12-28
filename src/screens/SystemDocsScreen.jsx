@@ -52,7 +52,7 @@ export default function SystemDocsScreen({ title, documents, onBack, onEdit, onD
   if (!category) {
     return (
       <div>
-        <button onClick={onBack} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500">
+        <button onClick={onBack} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500 hover:text-stone-700">
           <ChevronLeft size={16} /> Documents
         </button>
         <div className="text-[19px] font-semibold text-stone-900 mb-3">{title}</div>
@@ -63,7 +63,7 @@ export default function SystemDocsScreen({ title, documents, onBack, onEdit, onD
               <button
                 key={type}
                 onClick={() => setCategory(type)}
-                className="w-full flex items-center justify-between py-2.5 text-left"
+                className="w-full flex items-center justify-between py-2.5 px-1.5 -mx-1.5 text-left rounded-md hover:bg-stone-50"
                 style={{ borderBottom: i < groups.length - 1 ? "1px solid #E7EEDB" : "none" }}
               >
                 <div className="flex items-center gap-3 min-w-0">
@@ -105,7 +105,7 @@ export default function SystemDocsScreen({ title, documents, onBack, onEdit, onD
 
   return (
     <div>
-      <button onClick={() => setCategory(null)} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500">
+      <button onClick={() => setCategory(null)} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500 hover:text-stone-700">
         <ChevronLeft size={16} /> {title}
       </button>
       <div className="text-[19px] font-semibold text-stone-900 mb-3">{CATEGORY_LABEL[category] || category}</div>
@@ -117,7 +117,7 @@ export default function SystemDocsScreen({ title, documents, onBack, onEdit, onD
           return (
             <div key={d.id} style={{ borderBottom: i < categoryDocs.length - 1 ? "1px solid #E7EEDB" : "none" }}>
               <div className="flex items-center">
-                <button onClick={() => handleClick(d)} className="flex items-center justify-between gap-3 py-2.5 flex-1 min-w-0 text-left">
+                <button onClick={() => handleClick(d)} className="flex items-center justify-between gap-3 py-2.5 px-1.5 -mx-1.5 flex-1 min-w-0 text-left rounded-md hover:bg-stone-50">
                   <div className="flex items-center gap-3 min-w-0">
                     {d.photoUrl && !linksOut ? (
                       <img
@@ -134,7 +134,7 @@ export default function SystemDocsScreen({ title, documents, onBack, onEdit, onD
                   {linksOut && <ExternalLink size={14} color="#B8B4A8" className="flex-shrink-0" />}
                 </button>
                 {canDelete && !confirming && (
-                  <button onClick={() => askDelete(d.id)} aria-label={`Delete ${d.label}`} className="pl-3 py-2.5 flex-shrink-0">
+                  <button onClick={() => askDelete(d.id)} aria-label={`Delete ${d.label}`} className="pl-3 py-2.5 flex-shrink-0 rounded-md hover:opacity-70">
                     <Trash2 size={16} color="#9C978C" />
                   </button>
                 )}
@@ -149,7 +149,7 @@ export default function SystemDocsScreen({ title, documents, onBack, onEdit, onD
                     <button
                       onClick={() => setConfirmingId(null)}
                       disabled={deleting}
-                      className="rounded-full px-3 py-1.5"
+                      className="rounded-full px-3 py-1.5 hover:bg-stone-100"
                       style={{ border: "1px solid #D8D5CB", opacity: deleting ? 0.5 : undefined }}
                     >
                       <span className="text-[13.5px] font-semibold text-stone-700">Cancel</span>
@@ -157,8 +157,8 @@ export default function SystemDocsScreen({ title, documents, onBack, onEdit, onD
                     <button
                       onClick={() => confirmDelete(d)}
                       disabled={deleting}
-                      className="rounded-full px-3 py-1.5"
-                      style={{ background: STATUS_COLOR.red, opacity: deleting ? 0.6 : undefined }}
+                      className="btn-danger rounded-full px-3 py-1.5"
+                      style={{ opacity: deleting ? 0.6 : undefined }}
                     >
                       <span className="text-[13.5px] font-semibold text-white">{deleting ? "Deleting..." : "Delete"}</span>
                     </button>
@@ -178,7 +178,7 @@ export default function SystemDocsScreen({ title, documents, onBack, onEdit, onD
           style={{ background: "rgba(0,0,0,0.92)", zIndex: 60 }}
           onClick={() => setViewerOpen(false)}
         >
-          <button onClick={() => setViewerOpen(false)} aria-label="Close" style={{ position: "absolute", top: 20, right: 20 }}>
+          <button onClick={() => setViewerOpen(false)} aria-label="Close" className="hover:opacity-70" style={{ position: "absolute", top: 20, right: 20 }}>
             <X size={24} color="white" />
           </button>
           <button
@@ -187,7 +187,7 @@ export default function SystemDocsScreen({ title, documents, onBack, onEdit, onD
               setViewerOpen(false);
               onEdit(current);
             }}
-            className="flex items-center gap-1"
+            className="flex items-center gap-1 hover:opacity-70"
             style={{ position: "absolute", top: 20, left: 20 }}
           >
             <Pencil size={16} color="white" />
@@ -200,6 +200,7 @@ export default function SystemDocsScreen({ title, documents, onBack, onEdit, onD
                 e.stopPropagation();
                 setViewerIndex((i) => i - 1);
               }}
+              className="hover:opacity-70"
               style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)" }}
             >
               <ChevronLeft size={28} color="white" />
@@ -211,6 +212,7 @@ export default function SystemDocsScreen({ title, documents, onBack, onEdit, onD
                 e.stopPropagation();
                 setViewerIndex((i) => i + 1);
               }}
+              className="hover:opacity-70"
               style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)" }}
             >
               <ChevronRight size={28} color="white" />

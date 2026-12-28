@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ChevronLeft } from "lucide-react";
-import { PRIMARY, STATUS_COLOR } from "../lib/constants.js";
+import { STATUS_COLOR } from "../lib/constants.js";
 import { formSnapshot, formChanged } from "../lib/form-changes.js";
 import { useLeaveGuard } from "../lib/use-leave-guard.jsx";
 import MultiPhotoPicker from "../components/MultiPhotoPicker.jsx";
@@ -68,7 +68,7 @@ export default function SupportMessageScreen({ type, onBack, onSubmit }) {
 
   return (
     <div>
-      <button onClick={guard(onBack)} disabled={sending} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500">
+      <button onClick={guard(onBack)} disabled={sending} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500 hover:text-stone-700">
         <ChevronLeft size={16} /> Support
       </button>
 
@@ -77,7 +77,7 @@ export default function SupportMessageScreen({ type, onBack, onSubmit }) {
       {sentMessage ? (
         <>
           <div className="text-[15px] text-stone-500 mt-2 mb-4" style={{ lineHeight: "19px" }}>{sent}</div>
-          <button onClick={onBack} className="w-full py-3 rounded-lg text-center text-white text-[15.5px] font-semibold" style={{ background: PRIMARY }}>
+          <button onClick={onBack} className="btn-primary-dark w-full py-3 rounded-lg text-center text-white text-[15.5px] font-semibold">
             Done
           </button>
         </>
@@ -112,8 +112,8 @@ export default function SupportMessageScreen({ type, onBack, onSubmit }) {
           <button
             onClick={handleSubmit}
             disabled={sending}
-            className="w-full py-2.5 rounded-lg text-center text-white text-[15.5px] font-semibold"
-            style={{ background: PRIMARY, opacity: sending ? 0.6 : 1 }}
+            className="btn-primary-dark w-full py-2.5 rounded-lg text-center text-white text-[15.5px] font-semibold"
+            style={{ opacity: sending ? 0.6 : 1 }}
           >
             {sending ? "Sending..." : "Send"}
           </button>

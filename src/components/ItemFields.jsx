@@ -219,8 +219,7 @@ export default function ItemFields({
           <button
             type="button"
             onClick={() => setRecurrenceDropdownOpen(true)}
-            className="w-full mb-2 flex items-center justify-between px-3 py-2 rounded-lg text-[15.5px] text-left"
-            style={{ border: "1px solid #E0E8D3" }}
+            className="w-full mb-2 flex items-center justify-between px-3 py-2 rounded-lg text-[15.5px] text-left border border-[#E0E8D3] hover:border-[#16240F]"
           >
             <span>{recurrenceLabel(recurrence) || "Does not repeat"}</span>
             <ChevronDown size={14} color="#78716c" />
@@ -427,8 +426,7 @@ export default function ItemFields({
               <button
                 type="button"
                 onClick={() => setTypeFieldDropdownOpen(true)}
-                className="w-full mb-2 flex items-center justify-between px-3 py-2.5 rounded-lg text-left"
-                style={{ border: "1px solid #E0E8D3" }}
+                className="w-full mb-2 flex items-center justify-between px-3 py-2.5 rounded-lg text-left border border-[#E0E8D3] hover:border-[#16240F]"
               >
                 <span className="text-[15.5px]" style={{ color: sysSystemType ? "#1C1917" : "#9C978C" }}>
                   {fields.typeField.options.find((o) => o.key === sysSystemType)?.label || "Select type"}
@@ -457,8 +455,7 @@ export default function ItemFields({
               <button
                 type="button"
                 onClick={() => setConditionDropdownOpen(true)}
-                className="w-full mb-2 flex items-center justify-between px-3 py-2.5 rounded-lg text-left"
-                style={{ border: "1px solid #E0E8D3" }}
+                className="w-full mb-2 flex items-center justify-between px-3 py-2.5 rounded-lg text-left border border-[#E0E8D3] hover:border-[#16240F]"
               >
                 <span className="text-[15.5px]" style={{ color: sysCondition ? "#1C1917" : "#9C978C" }}>
                   {conditionLabel(sysCondition) || "Select condition"}

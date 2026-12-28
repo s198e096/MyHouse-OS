@@ -46,7 +46,7 @@ export default function AccountScreen({ profile, onOpenDetails, onOpenHouseDetai
       <div className="binder-page-title">Account</div>
 
       <div className="binder-section" style={{ display: "flex", alignItems: "center", gap: 16 }}>
-        <button onClick={() => setAvatarPickerOpen(true)} aria-label="Change avatar">
+        <button onClick={() => setAvatarPickerOpen(true)} aria-label="Change avatar" className="rounded-full hover:opacity-80 transition-opacity">
           <Avatar profile={profile} size={64} />
         </button>
         <div>
@@ -69,7 +69,7 @@ export default function AccountScreen({ profile, onOpenDetails, onOpenHouseDetai
             {error && <div className="text-[13.5px] mb-2 text-center" style={{ color: STATUS_COLOR.red }}>{error}</div>}
             <div className="flex flex-col gap-2">
               <label
-                className="flex items-center justify-center gap-1.5 py-2.5 rounded-lg cursor-pointer text-[15px] font-semibold text-stone-700"
+                className="flex items-center justify-center gap-1.5 py-2.5 rounded-lg cursor-pointer text-[15px] font-semibold text-stone-700 hover:bg-stone-50"
                 style={{ border: "1px solid #D8D5CB", opacity: uploading ? 0.6 : 1 }}
               >
                 <Camera size={15} color="#5F5B50" />
@@ -77,7 +77,7 @@ export default function AccountScreen({ profile, onOpenDetails, onOpenHouseDetai
                 <input type="file" accept="image/*" capture="environment" onChange={handleFile} disabled={uploading} className="hidden" />
               </label>
               <label
-                className="flex items-center justify-center gap-1.5 py-2.5 rounded-lg cursor-pointer text-[15px] font-semibold text-stone-700"
+                className="flex items-center justify-center gap-1.5 py-2.5 rounded-lg cursor-pointer text-[15px] font-semibold text-stone-700 hover:bg-stone-50"
                 style={{ border: "1px solid #D8D5CB", opacity: uploading ? 0.6 : 1 }}
               >
                 <Upload size={15} color="#5F5B50" />
@@ -85,7 +85,7 @@ export default function AccountScreen({ profile, onOpenDetails, onOpenHouseDetai
                 <input type="file" accept="image/*" onChange={handleFile} disabled={uploading} className="hidden" />
               </label>
               {hasPhoto && (
-                <button onClick={useInitials} disabled={uploading} className="py-2 text-center text-[14.5px]" style={{ color: "#9C978C" }}>
+                <button onClick={useInitials} disabled={uploading} className="py-2 text-center text-[14.5px] rounded-lg hover:bg-stone-50" style={{ color: "#9C978C" }}>
                   Use initials instead
                 </button>
               )}
@@ -111,7 +111,7 @@ export default function AccountScreen({ profile, onOpenDetails, onOpenHouseDetai
       <div style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 320 }}>
         <button
           onClick={onSignOut}
-          className="w-full py-2.5 rounded-lg text-[15.5px] font-semibold"
+          className="w-full py-2.5 rounded-lg text-[15.5px] font-semibold hover:bg-stone-50"
           style={{ border: "1px solid #E0E8D3", color: STATUS_COLOR.red, background: "#fff" }}
         >
           Sign out
@@ -119,7 +119,7 @@ export default function AccountScreen({ profile, onOpenDetails, onOpenHouseDetai
 
         {/* Deliberately quiet: leads to a screen that explains what is lost and
             asks for a typed confirmation, so there's no accidental path to it. */}
-        <button onClick={onDeleteAccount} className="w-full py-2 text-center text-[14.5px]" style={{ color: "#625D56" }}>
+        <button onClick={onDeleteAccount} className="w-full py-2 text-center text-[14.5px] rounded-lg hover:bg-stone-100" style={{ color: "#625D56" }}>
           Delete account
         </button>
       </div>

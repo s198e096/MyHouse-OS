@@ -48,10 +48,10 @@ export default function SystemDetail({ sys, tasks, documents, warranties, proble
   return (
     <div className="binder-page">
       <div className="flex items-center justify-between">
-        <button onClick={onBack} className="flex items-center gap-1 text-[15px]" style={{ color: "#57534E" }}>
+        <button onClick={onBack} className="flex items-center gap-1 text-[15px] rounded-md px-1.5 py-0.5 -mx-1.5 hover:bg-stone-100" style={{ color: "#57534E" }}>
           <ChevronLeft size={16} /> Systems
         </button>
-        <button onClick={onEdit} className="flex items-center gap-1 text-[15px] font-semibold" style={{ color: PRIMARY }}>
+        <button onClick={onEdit} className="flex items-center gap-1 text-[15px] font-semibold rounded-md px-1.5 py-0.5 -mx-1.5 hover:bg-stone-100" style={{ color: PRIMARY }}>
           <Pencil size={14} /> Edit
         </button>
       </div>
@@ -61,7 +61,7 @@ export default function SystemDetail({ sys, tasks, documents, warranties, proble
           {showPhoto && (
             <button
               onClick={() => setPhotoViewerOpen(true)}
-              className="w-full flex items-center justify-between px-4 py-2.5 text-left"
+              className="w-full flex items-center justify-between px-4 py-2.5 text-left hover:bg-white/5"
               style={{ borderBottom: "1px solid rgba(255,255,255,0.08)" }}
             >
               <div className="flex items-center gap-2">
@@ -229,7 +229,7 @@ export default function SystemDetail({ sys, tasks, documents, warranties, proble
           onClick={() => setPhotoViewerOpen(false)}
         >
           <img src={sys.photoUrl} alt="" style={{ maxWidth: "92%", maxHeight: "70%", objectFit: "contain" }} />
-          <button onClick={() => setPhotoViewerOpen(false)} aria-label="Close" style={{ position: "absolute", top: 20, right: 20 }}>
+          <button onClick={() => setPhotoViewerOpen(false)} aria-label="Close" className="hover:opacity-70" style={{ position: "absolute", top: 20, right: 20 }}>
             <X size={24} color="white" />
           </button>
         </div>

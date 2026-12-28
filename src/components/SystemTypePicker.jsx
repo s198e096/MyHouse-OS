@@ -43,8 +43,7 @@ function Tile({ label, hint, Icon, nested, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl bg-white text-left"
-      style={{ border: "1px solid #E0E8D3" }}
+      className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl bg-white text-left border border-[#E0E8D3] hover:border-[#16240F]"
     >
       {Icon && <Icon size={16} color="#5F5B50" className="flex-shrink-0" />}
       <span className="flex-1 min-w-0">
@@ -109,7 +108,7 @@ export default function SystemTypePicker({ onPick, onPickHvac, onBack }) {
 
   return (
     <div>
-      <button onClick={back} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500">
+      <button onClick={back} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500 hover:text-stone-700">
         <ChevronLeft size={16} /> Back
       </button>
       <div className="text-[19px] font-semibold text-stone-900 mb-4">{title}</div>

@@ -1,7 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { X } from "lucide-react";
-
-const FOCUSABLE = 'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
+import { useFocusTrap } from "../lib/useFocusTrap.js";
 
 // Home's desktop chrome for a pushed screen: a right-anchored panel over a
 // dimmed (still-visible) binder, instead of the legacy mobile app-shell.
@@ -10,40 +9,7 @@ const FOCUSABLE = 'a[href], button:not([disabled]), textarea, input, select, [ta
 // since every screen in here already supplies its own visible "back" exit.
 export default function OverlayPanel({ open, onClose, wide, label, children }) {
   const panelRef = useRef(null);
-  const openerRef = useRef(null);
-
-  useEffect(() => {
-    if (!open) return;
-    openerRef.current = document.activeElement;
-    const panel = panelRef.current;
-    const focusable = panel?.querySelectorAll(FOCUSABLE);
-    (focusable?.[0] || panel)?.focus();
-
-    function onKeyDown(e) {
-      if (e.key === "Escape") {
-        e.stopPropagation();
-        onClose();
-        return;
-      }
-      if (e.key !== "Tab" || !panel) return;
-      const items = panel.querySelectorAll(FOCUSABLE);
-      if (!items.length) return;
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    }
-    document.addEventListener("keydown", onKeyDown, true);
-    return () => {
-      document.removeEventListener("keydown", onKeyDown, true);
-      openerRef.current?.focus?.();
-    };
-  }, [open, onClose]);
+  useFocusTrap(open, onClose, panelRef);
 
   if (!open) return null;
 

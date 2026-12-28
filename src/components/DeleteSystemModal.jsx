@@ -40,10 +40,10 @@ function CheckRow({ checked, onClick, disabled, title, detail }) {
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="w-full flex items-start gap-3 rounded-lg px-3 py-2.5 mb-2 text-left"
+      className={`w-full flex items-start gap-3 rounded-lg px-3 py-2.5 mb-2 text-left${checked ? "" : " border border-[#E0E8D3] bg-white hover:border-[#16240F]"}`}
       style={{
-        border: `1px solid ${checked ? "#F0C9C9" : "#E0E8D3"}`,
-        background: checked ? "#FDF4F4" : "white",
+        border: checked ? "1px solid #F0C9C9" : undefined,
+        background: checked ? "#FDF4F4" : undefined,
         opacity: disabled ? 0.5 : 1,
       }}
     >
@@ -152,15 +152,15 @@ export default function DeleteSystemModal({ visible, name, documents, tasks = []
         <button
           onClick={choose}
           disabled={busy}
-          className="w-full rounded-lg px-3 py-2.5 mb-1 text-[15.5px] font-semibold text-white text-center"
-          style={{ background: STATUS_COLOR.red, opacity: busy ? 0.5 : 1 }}
+          className="btn-danger w-full rounded-lg px-3 py-2.5 mb-1 text-[15.5px] font-semibold text-white text-center"
+          style={{ opacity: busy ? 0.5 : 1 }}
         >
           {deleteButtonLabel({ deleteTasks: hasTasks && deleteTasks, deleteDocuments: hasDocs && deleteDocuments })}
         </button>
 
         {!!error && <div className="text-[13.5px] mt-1 mb-1 text-center" style={{ color: STATUS_COLOR.red }}>{error}</div>}
 
-        <button onClick={close} disabled={busy} className="w-full py-2 flex items-center justify-center gap-2 mt-1 text-[15px] text-stone-500">
+        <button onClick={close} disabled={busy} className="w-full py-2 flex items-center justify-center gap-2 mt-1 text-[15px] text-stone-500 rounded-lg hover:bg-stone-100">
           {busy && <Loader2 size={14} className="animate-spin" />}
           {busy ? "Deleting..." : "Cancel"}
         </button>

@@ -61,14 +61,14 @@ export default function SelectModal({
               style={fieldStyle}
             />
             <div className="flex gap-2">
-              <button onClick={() => setCustomDraft(null)} className="flex-1 py-2.5 rounded-lg text-center text-[15px] font-semibold text-stone-600" style={fieldStyle}>
+              <button onClick={() => setCustomDraft(null)} className="flex-1 py-2.5 rounded-lg text-center text-[15px] font-semibold text-stone-600 hover:bg-stone-100" style={fieldStyle}>
                 Back
               </button>
               <button
                 onClick={confirmCustom}
                 disabled={!customDraft.trim()}
-                className="flex-1 py-2.5 rounded-lg text-center text-[15px] font-semibold text-white"
-                style={{ background: PRIMARY, opacity: customDraft.trim() ? 1 : 0.5 }}
+                className="btn-primary-dark flex-1 py-2.5 rounded-lg text-center text-[15px] font-semibold text-white"
+                style={{ opacity: customDraft.trim() ? 1 : 0.5 }}
               >
                 Use this
               </button>
@@ -83,8 +83,8 @@ export default function SelectModal({
                   <button
                     key={o.value}
                     onClick={() => handleSelect(o.value)}
-                    className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-left"
-                    style={{ background: selected ? "#F0F5E8" : "transparent" }}
+                    className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-left${selected ? "" : " hover:bg-stone-100"}`}
+                    style={selected ? { background: "#F0F5E8" } : undefined}
                   >
                     <span className="text-[15.5px]" style={{ color: selected ? PRIMARY : "#292524", fontWeight: selected ? 600 : 400 }}>{o.label}</span>
                     {selected && <Check size={15} color={PRIMARY} />}
@@ -93,7 +93,7 @@ export default function SelectModal({
               })}
             </div>
             {allowCustom && (
-              <button onClick={() => setCustomDraft("")} className="flex items-center gap-1.5 py-2.5 px-3 mt-1">
+              <button onClick={() => setCustomDraft("")} className="flex items-center gap-1.5 py-2.5 px-3 mt-1 rounded-lg hover:bg-stone-100">
                 <Plus size={14} color={PRIMARY} />
                 <span className="text-[15.5px] font-semibold" style={{ color: PRIMARY }}>{customLabel}</span>
               </button>

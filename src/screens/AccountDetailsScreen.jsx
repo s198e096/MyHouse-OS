@@ -76,7 +76,7 @@ export default function AccountDetailsScreen({ profile, onBack, onSave, onChange
 
   return (
     <div>
-      <button onClick={guard(onBack)} disabled={saving} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500">
+      <button onClick={guard(onBack)} disabled={saving} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500 hover:text-stone-700">
         <ChevronLeft size={16} /> Account
       </button>
 
@@ -132,8 +132,8 @@ export default function AccountDetailsScreen({ profile, onBack, onSave, onChange
       <button
         onClick={handleSubmit}
         disabled={saving}
-        className="w-full py-2.5 rounded-lg text-[15.5px] font-semibold text-white"
-        style={{ background: PRIMARY, opacity: saving ? 0.6 : 1 }}
+        className="btn-primary-dark w-full py-2.5 rounded-lg text-[15.5px] font-semibold text-white"
+        style={{ opacity: saving ? 0.6 : 1 }}
       >
         {saving ? "Saving..." : "Save changes"}
       </button>

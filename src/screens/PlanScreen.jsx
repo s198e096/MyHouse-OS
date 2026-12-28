@@ -30,7 +30,7 @@ export default function PlanScreen({ currentPlan, onBack, onSelectPlan, onManage
 
   return (
     <div>
-      <button onClick={onBack} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500">
+      <button onClick={onBack} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500 hover:text-stone-700">
         <ChevronLeft size={16} /> Account
       </button>
 
@@ -79,11 +79,11 @@ export default function PlanScreen({ currentPlan, onBack, onSelectPlan, onManage
               <button
                 onClick={() => handleSelect(plan.id)}
                 disabled={isCurrent || loadingPlanId !== null}
-                className="w-full py-2 rounded-lg text-[15px] font-semibold"
+                className="btn-primary-dark w-full py-2 rounded-lg text-[15px] font-semibold"
                 style={
                   isCurrent
                     ? { background: "#EFEDE6", color: "#9C978C" }
-                    : { background: PRIMARY, color: "white", opacity: loadingPlanId && !isLoading ? 0.6 : 1 }
+                    : { color: "white", opacity: loadingPlanId && !isLoading ? 0.6 : 1 }
                 }
               >
                 {isCurrent ? "Current plan" : isLoading ? "Redirecting..." : "Choose plan"}
@@ -103,7 +103,7 @@ export default function PlanScreen({ currentPlan, onBack, onSelectPlan, onManage
         <button
           onClick={handleManageBilling}
           disabled={loadingPlanId !== null}
-          className="w-full text-[14.5px] text-center mt-4"
+          className="w-full text-[14.5px] text-center mt-4 hover:underline"
           style={{ color: PRIMARY }}
         >
           {loadingPlanId === "manage" ? "Redirecting..." : "Manage billing"}

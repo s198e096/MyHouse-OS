@@ -15,7 +15,7 @@ function FailTaskAction({ title, taskExists, onCreate }) {
     return <div className="text-[12.5px] mt-1.5" style={{ color: STATUS_COLOR.green }}>Task added: {title}</div>;
   }
   return (
-    <button onClick={onCreate} className="text-[12.5px] font-semibold mt-1.5" style={{ color: PRIMARY }}>
+    <button onClick={onCreate} className="text-[12.5px] font-semibold mt-1.5 hover:underline" style={{ color: PRIMARY }}>
       + Add task: {title}
     </button>
   );
@@ -30,7 +30,7 @@ export default function EnergyAuditScreen({ systems, energyChecks, tasks, onBack
 
   return (
     <div>
-      <button onClick={onBack} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500">
+      <button onClick={onBack} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500 hover:text-stone-700">
         <ChevronLeft size={16} /> Home
       </button>
 
@@ -65,7 +65,7 @@ export default function EnergyAuditScreen({ systems, energyChecks, tasks, onBack
           const failTitle = FAIL_TASK_TITLES[c.key];
           return (
             <div key={c.id} className="py-2.5" style={{ borderBottom: i < energyChecks.length - 1 ? "1px solid #E7EEDB" : "none" }}>
-              <button onClick={() => onUpdateCheck(c.id, STATUS_CYCLE[c.status])} className="w-full flex items-center justify-between gap-2 text-left">
+              <button onClick={() => onUpdateCheck(c.id, STATUS_CYCLE[c.status])} className="w-full flex items-center justify-between gap-2 text-left rounded-md px-1.5 -mx-1.5 hover:bg-stone-50">
                 <div className="text-[15.5px] text-stone-800">{c.label}</div>
                 <StatusIcon status={c.status} />
               </button>

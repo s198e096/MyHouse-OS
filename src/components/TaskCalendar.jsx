@@ -60,14 +60,14 @@ export default function TaskCalendar({ tasks, systemById, onEditTask }) {
           {viewDate.toLocaleDateString("en-US", { month: "long", year: "numeric" })}
         </div>
         {awayFromToday && (
-          <button onClick={goToToday} aria-label="Go to today" className="rounded-full px-2.5 py-1 mr-2" style={{ background: "#EAF1E3" }}>
+          <button onClick={goToToday} aria-label="Go to today" className="rounded-full px-2.5 py-1 mr-2 bg-[#EAF1E3] hover:bg-[#DCEACB]">
             <span className="text-[13.5px] font-semibold" style={{ color: PRIMARY }}>Today</span>
           </button>
         )}
-        <button onClick={() => changeMonth(-1)} className="p-1">
+        <button onClick={() => changeMonth(-1)} className="p-1 rounded-full hover:bg-stone-100">
           <ChevronLeft size={18} color="#78716c" />
         </button>
-        <button onClick={() => changeMonth(1)} className="p-1 ml-1">
+        <button onClick={() => changeMonth(1)} className="p-1 ml-1 rounded-full hover:bg-stone-100">
           <ChevronRight size={18} color="#78716c" />
         </button>
       </div>
@@ -97,12 +97,12 @@ export default function TaskCalendar({ tasks, systemById, onEditTask }) {
               disabled={!inMonth}
               onClick={() => setSelectedDate(dateKey)}
               style={{ width: `${100 / 7}%`, aspectRatio: "1" }}
-              className="flex items-center justify-center"
+              className="flex items-center justify-center group"
             >
               {inMonth && (
                 <div
-                  className="flex items-center justify-center rounded-full relative"
-                  style={{ width: 30, height: 30, background: isSelected ? PRIMARY : isToday ? "#EAF1E3" : "transparent" }}
+                  className={`flex items-center justify-center rounded-full relative${isSelected || isToday ? "" : " group-hover:bg-stone-100"}`}
+                  style={{ width: 30, height: 30, background: isSelected ? PRIMARY : isToday ? "#EAF1E3" : undefined }}
                 >
                   <span
                     className="text-[15px]"
@@ -157,7 +157,7 @@ export default function TaskCalendar({ tasks, systemById, onEditTask }) {
             <button
               key={`${t.id}-${selectedDate}`}
               onClick={() => onEditTask(t)}
-              className="w-full flex items-start justify-between py-2.5 text-left"
+              className="w-full flex items-start justify-between py-2.5 px-1.5 -mx-1.5 text-left rounded-md hover:bg-stone-50"
               style={{ borderBottom: i < selectedTasks.length - 1 ? "1px solid #E7EEDB" : "none" }}
             >
               <div className="flex-1 min-w-0">

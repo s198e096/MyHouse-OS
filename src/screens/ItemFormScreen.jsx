@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { PRIMARY, STATUS_COLOR, STATUS_BG, ROOMS, CATEGORY_META, defaultExpectedLifeYears, systemIcon, systemName } from "../lib/constants.js";
+import { STATUS_COLOR, STATUS_BG, ROOMS, CATEGORY_META, defaultExpectedLifeYears, systemIcon, systemName } from "../lib/constants.js";
 import { systemFields } from "../lib/system-fields.js";
 import { HVAC_TYPES } from "../lib/system-types.js";
 import { newSystemProblem } from "../lib/system-info.js";
@@ -20,7 +20,7 @@ const KIND_NOUNS = { task: "task", expense: "expense", system: "system", doc: "d
 function HvacUnitsStep({ pending, rows, draftFor, hvacError, hvacCreating, onBack, onOpenUnit, onConfirm }) {
   return (
     <div>
-      <button onClick={onBack} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500">
+      <button onClick={onBack} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500 hover:text-stone-700">
         <ChevronLeft size={16} /> Back
       </button>
       <div className="text-[19px] font-semibold text-stone-900 mb-1">{pending ? "Add both units?" : "Both units added"}</div>
@@ -43,7 +43,7 @@ function HvacUnitsStep({ pending, rows, draftFor, hvacError, hvacCreating, onBac
             <button
               key={pending ? row.category : row.id}
               onClick={() => onOpenUnit(pending ? row.category : row.id)}
-              className="w-full flex items-center justify-between py-2.5 text-left"
+              className="w-full flex items-center justify-between py-2.5 px-1.5 -mx-1.5 text-left rounded-md hover:bg-stone-50"
               style={{ borderBottom: i < rows.length - 1 ? "1px solid #E7EEDB" : "none" }}
             >
               <div className="flex items-center gap-2 flex-1 min-w-0">
@@ -69,8 +69,8 @@ function HvacUnitsStep({ pending, rows, draftFor, hvacError, hvacCreating, onBac
         <button
           onClick={onConfirm}
           disabled={hvacCreating}
-          className="w-full py-2.5 rounded-lg text-[15.5px] font-semibold text-white"
-          style={{ background: PRIMARY, opacity: hvacCreating ? 0.6 : 1 }}
+          className="btn-primary-dark w-full py-2.5 rounded-lg text-[15.5px] font-semibold text-white"
+          style={{ opacity: hvacCreating ? 0.6 : 1 }}
         >
           {hvacCreating ? "Adding..." : "Add systems"}
         </button>
@@ -441,7 +441,7 @@ export default function ItemFormScreen({
   if (kind === "system" && !categoryChosen && !hvacEditingUnit && hvacStep === "pick") {
     return (
       <div>
-        <button onClick={() => setHvacStep(null)} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500">
+        <button onClick={() => setHvacStep(null)} className="flex items-center gap-1 mb-3 text-[15px] text-stone-500 hover:text-stone-700">
           <ChevronLeft size={16} /> Back
         </button>
         {!!hvacError && <div className="text-[13.5px] mb-2" style={{ color: STATUS_COLOR.red }}>{hvacError}</div>}
@@ -495,7 +495,7 @@ export default function ItemFormScreen({
               ? () => setCategoryChosen(false)
               : onBack
         )}
-        className="flex items-center gap-1 mb-3 text-[15px] text-stone-500"
+        className="flex items-center gap-1 mb-3 text-[15px] text-stone-500 hover:text-stone-700"
       >
         <ChevronLeft size={16} /> {hvacEditingUnit ? "Back" : kind === "system" && !isEdit && !replacesSystem ? "Change type" : backLabels[kind]}
       </button>
@@ -554,8 +554,8 @@ export default function ItemFormScreen({
 
       <button
         onClick={handleSubmit}
-        className="w-full py-2.5 rounded-lg text-[15.5px] font-semibold"
-        style={{ background: PRIMARY, color: "white" }}
+        className="btn-primary-dark w-full py-2.5 rounded-lg text-[15.5px] font-semibold"
+        style={{ color: "white" }}
       >
         {isEdit ? "Save changes" : "Save"}
       </button>

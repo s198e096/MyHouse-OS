@@ -1,5 +1,5 @@
 import { Plus, Sofa } from "lucide-react";
-import { PRIMARY, ROOMS } from "../lib/constants.js";
+import { ROOMS } from "../lib/constants.js";
 import { money } from "../lib/forecast.js";
 
 export default function FurnitureScreen({ furniture, onEdit, onAdd }) {
@@ -10,7 +10,7 @@ export default function FurnitureScreen({ furniture, onEdit, onAdd }) {
     <div>
       <div className="flex items-center justify-between mb-3">
         <div className="text-[17px] font-semibold text-stone-900">Furniture</div>
-        <button onClick={onAdd} className="rounded-full p-1.5" style={{ background: PRIMARY }}>
+        <button onClick={onAdd} className="btn-primary-dark rounded-full p-1.5">
           <Plus size={16} color="white" />
         </button>
       </div>
@@ -36,7 +36,7 @@ export default function FurnitureScreen({ furniture, onEdit, onAdd }) {
                 <button
                   key={f.id}
                   onClick={() => onEdit(f)}
-                  className="w-full flex items-center gap-3 py-2.5 text-left"
+                  className="w-full flex items-center gap-3 py-2.5 px-1.5 -mx-1.5 text-left rounded-md hover:bg-stone-50"
                   style={{ borderBottom: i < items.length - 1 ? "1px solid #E7EEDB" : "none" }}
                 >
                   {f.photoUrl ? (
