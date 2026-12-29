@@ -512,8 +512,11 @@ export default function MyHouseOS() {
     closeForm();
   }
 
-  async function addExpense(amount, category, note, systemId) {
-    const created = await db.expenses.add({ amount, category, note, systemId, date: TODAY.toISOString().slice(0, 10) });
+  async function addExpense(amount, category, note, systemId, timeSpentHours) {
+    const created = await db.expenses.add({
+      amount, category, note, systemId, date: TODAY.toISOString().slice(0, 10),
+      timeSpentHours: timeSpentHours || null, diy: timeSpentHours ? true : null,
+    });
     setExpenses((es) => [...es, created]);
     closeForm();
   }

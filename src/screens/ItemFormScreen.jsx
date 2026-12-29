@@ -5,6 +5,7 @@ import { systemFields } from "../lib/system-fields.js";
 import { HVAC_TYPES } from "../lib/system-types.js";
 import { newSystemProblem } from "../lib/system-info.js";
 import { formSnapshot, formChanged } from "../lib/form-changes.js";
+import { toHours, fromHours } from "../lib/task-completion.js";
 import { useLeaveGuard } from "../lib/use-leave-guard.jsx";
 import ItemFields, { initWarrantyRow } from "../components/ItemFields.jsx";
 import SystemTypePicker from "../components/SystemTypePicker.jsx";
@@ -122,6 +123,10 @@ export default function ItemFormScreen({
   const [category, setCategory] = useState(
     kind === "furniture" ? item?.room || ROOMS[0] : item?.category || "Maintenance"
   );
+  // The owner's own time on the job, entered in whatever unit suits (saved as hours).
+  const savedExpenseTime = fromHours(kind === "expense" ? item?.timeSpentHours : null);
+  const [expenseTime, setExpenseTime] = useState(savedExpenseTime.value);
+  const [expenseTimeUnit, setExpenseTimeUnit] = useState(savedExpenseTime.unit);
   const [systemId, setSystemId] = useState(item ? item.systemId || "" : systems[0]?.id || "");
   const [docType, setDocType] = useState(item?.type || "Receipt");
   const [photoUrl, setPhotoUrl] = useState(item?.photoUrl || "");
@@ -194,7 +199,7 @@ export default function ItemFormScreen({
   // picking a system's type pre-fills a couple of fields, which shouldn't by
   // itself count as a change - see form-changes.js).
   const currentValues = {
-    title, dueDate, amount, category, systemId, docType, photoUrl, sysPhotoUrls,
+    title, dueDate, amount, category, expenseTime, expenseTimeUnit, systemId, docType, photoUrl, sysPhotoUrls,
     sysBrand, sysModel, sysSerial, sysCategory, sysSystemType, sysCondition, sysSize, sysLocation,
     sysPurchaseDate, sysPurchasePrice, sysLifeYears, sysReplacementCost, sysWarranty, sysWarrantyRegistered, warrantyList, sysFilterSize,
   };
@@ -329,8 +334,16 @@ export default function ItemFormScreen({
       } else if (kind === "expense") {
         const num = parseFloat(amount);
         if (!amount || isNaN(num) || num <= 0) return setError("Enter an amount.");
-        if (isEdit) await onUpdateExpense(item.id, { amount: num, category, note: title.trim() || category, systemId: finalSystemId });
-        else await onAddExpense(num, category, title.trim() || category, finalSystemId);
+        // Time logged here is the owner's own, so it counts as a do-it-yourself job.
+        const timeHours = toHours(expenseTime, expenseTimeUnit);
+        if (isEdit) {
+          await onUpdateExpense(item.id, {
+            amount: num, category, note: title.trim() || category, systemId: finalSystemId,
+            timeSpentHours: timeHours, diy: timeHours ? true : item.diy ?? null,
+          });
+        } else {
+          await onAddExpense(num, category, title.trim() || category, finalSystemId, timeHours);
+        }
       } else if (kind === "doc") {
         if (!title.trim()) return setError("Enter a document label.");
         if (isEdit) await onUpdateDocument(item.id, { label: title.trim(), type: docType, systemId: finalSystemId, photoUrl: photoUrl || null });
@@ -527,6 +540,8 @@ export default function ItemFormScreen({
         recurrence={recurrence} setRecurrence={setRecurrence}
         amount={amount} setAmount={setAmount}
         category={category} setCategory={setCategory}
+        expenseTime={expenseTime} setExpenseTime={setExpenseTime}
+        expenseTimeUnit={expenseTimeUnit} setExpenseTimeUnit={setExpenseTimeUnit}
         systemId={systemId} setSystemId={setSystemId}
         docType={docType} setDocType={setDocType}
         photoUrl={photoUrl} setPhotoUrl={setPhotoUrl}

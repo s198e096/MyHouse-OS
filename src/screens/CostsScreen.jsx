@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { Plus, ChevronRight, ChevronDown, Info, X } from "lucide-react";
 import { PRIMARY, systemShortName } from "../lib/constants.js";
-import { CURRENT_YEAR, ALL_YEARS, money, yearOf, expenseYears, resolveExpenseYear, expensesBySystemForYear, timeSpentBySystemForYear } from "../lib/forecast.js";
+import { CURRENT_YEAR, ALL_YEARS, money, yearOf, expenseYears, resolveExpenseYear, expensesBySystemForYear, timeSpentBySystemForYear, groupExpensesByYear } from "../lib/forecast.js";
 import AnchoredMenu from "../components/AnchoredMenu.jsx";
 
 // Validated 8-slot categorical palette — passes adjacent-pair colorblind-
@@ -130,6 +130,48 @@ function PieChart({ rows, labelFor, formatValue, emptyText, onSlicePress }) {
   );
 }
 
+// Yearly totals as a simple column chart — the trend companion to the
+// per-system pie charts below it. A single series needs no legend (the
+// section label above already says what's plotted) and no per-bar color —
+// one accent, capped thickness, square at the baseline. Bars are clickable,
+// same as pie slices, to jump the rest of the page to that year.
+function BarChart({ rows, formatValue, emptyText, onBarPress }) {
+  if (rows.length === 0) {
+    return <div className="py-2 text-[14.5px]" style={{ color: "#78716C" }}>{emptyText}</div>;
+  }
+  const maxValue = Math.max(...rows.map((r) => r.value), 1);
+  const chartHeight = 90;
+  return (
+    <div>
+      <div className="flex items-end" style={{ height: chartHeight }}>
+        {rows.map((r) => {
+          const barHeight = Math.max(3, (r.value / maxValue) * chartHeight);
+          return (
+            <button
+              key={r.year}
+              onClick={() => onBarPress(r.year)}
+              className="flex-1 flex flex-col items-center hover:opacity-70"
+            >
+              <span className="text-[11.5px] font-semibold text-stone-700 truncate mb-1">{formatValue(r.value)}</span>
+              <div style={{ width: 22, height: barHeight, borderRadius: "4px 4px 0 0", background: PRIMARY }} />
+            </button>
+          );
+        })}
+      </div>
+      {/* Baseline every bar grows from — a hairline, one step off the card's
+          white, never a border drawn around the bars themselves. */}
+      <div style={{ height: 1, background: "#E0E8D3" }} />
+      <div className="flex">
+        {rows.map((r) => (
+          <div key={r.year} className="flex-1 flex justify-center">
+            <span className="text-[12px] mt-1.5" style={{ color: "#625D56" }}>{r.year}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // One of the two years blended into the "Next 12 months" estimate: an
 // everyday-spending base, plus any big system replacements due that year.
 function YearBlock({ label, weight, baseLabel, data }) {
@@ -211,6 +253,12 @@ export default function CostsScreen({
   const labelFor = (key) => (key === "general" ? "General" : systemShortName(systemById(key)));
   const expenseRows = effectiveYear != null ? expensesBySystemForYear(expenses, effectiveYear) : [];
   const timeRows = effectiveYear != null ? timeSpentBySystemForYear(expenses, effectiveYear) : [];
+  // Independent of the year picker above — the whole point is to show every
+  // year side by side. Oldest first, so it reads left-to-right as a trend.
+  const yearTotals = groupExpensesByYear(expenses)
+    .filter((g) => g.year != null)
+    .reverse()
+    .map((g) => ({ year: g.year, value: g.total }));
   const onSlicePress = (systemKey) => onViewLog({ systemId: systemKey, year: isAllYears ? "" : effectiveYear });
   const yearFilteredExpenses = isAllYears ? expenses : expenses.filter((e) => yearOf(e.date) === effectiveYear);
 
@@ -261,6 +309,16 @@ export default function CostsScreen({
               </button>
             ))}
           </AnchoredMenu>
+
+          <div className="binder-section">
+            <div className="binder-section-label">Total spend by year</div>
+            <BarChart
+              rows={yearTotals}
+              formatValue={money}
+              emptyText="No expenses logged yet."
+              onBarPress={(year) => setSelectedYear(year)}
+            />
+          </div>
 
           <div className="binder-section">
             <div className="binder-section-label">Expenses by system</div>
