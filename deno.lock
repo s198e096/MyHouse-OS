@@ -12,7 +12,7 @@
         "npm:@supabase/supabase-js@^2.116.0",
         "npm:@tailwindcss/vite@4",
         "npm:@vitejs/plugin-react@^4.3.4",
-        "npm:lucide-react@0.469",
+        "npm:lucide-react@^1.94.0",
         "npm:react-dom@^18.3.1",
         "npm:react@^18.3.1",
         "npm:tailwindcss@4",

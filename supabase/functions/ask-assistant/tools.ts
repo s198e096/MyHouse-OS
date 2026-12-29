@@ -222,6 +222,7 @@ export const TOOLS = [
           enum: ["Maintenance Invoice", "Receipt"],
           description: "Only with photo_url: \"Maintenance Invoice\" for work/labor (the default), \"Receipt\" for a purchase.",
         },
+        time_spent_hours: { type: "number", description: "Hours the user themselves spent on it (a DIY job), e.g. 1.5. Omit for hired-out work or household bills." },
       },
       required: ["amount"],
     },
@@ -270,6 +271,7 @@ export const TOOLS = [
         note: nullableString("New description."),
         vendor: nullableString("Who did the work, e.g. \"ABC Plumbing\"."),
         system_id: nullableString("The id of the system it was for; null makes it a general expense."),
+        time_spent_hours: { type: ["number", "null"], description: "Hours the user themselves spent on it; null clears it." },
       },
       required: ["expense_id"],
     },
@@ -502,6 +504,8 @@ export async function executeTool(
           category: input.category ? String(input.category) : null,
           note: input.note ? String(input.note) : null,
           system_id: input.system_id ? String(input.system_id) : null,
+          time_spent_hours: input.time_spent_hours != null ? Number(input.time_spent_hours) : null,
+          diy: input.time_spent_hours != null ? true : null,
         })
         .select()
         .single();
@@ -578,6 +582,7 @@ export async function executeTool(
         note: { column: "note", kind: "text" },
         vendor: { column: "vendor", kind: "text" },
         system_id: { column: "system_id", kind: "text" },
+        time_spent_hours: { column: "time_spent_hours", kind: "number" },
       });
       if ("error" in built) return { ok: false, message: built.error };
       const { patch } = built;
