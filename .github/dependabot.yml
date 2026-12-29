@@ -1,0 +1,21 @@
+# Puts Dependabot's security fixes for the web app and the mobile app into one
+# grouped pull request, and turns off routine version-bump pull requests.
+#
+# This file can't filter by severity. "Critical only" is a custom rule in the
+# repo's settings (Settings > Advanced Security > Dependabot rules), which only
+# works while "Dependabot security updates" is turned off on that same page.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories:
+      - "/"
+      - "/mobile"
+    schedule:
+      interval: weekly
+    # 0 stops version updates only; security updates are not affected.
+    open-pull-requests-limit: 0
+    groups:
+      critical-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
