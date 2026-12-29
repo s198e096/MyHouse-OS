@@ -60,14 +60,16 @@ export default defineConfig({
   ],
   build: {
     rollupOptions: {
-      // Two independent HTML entries in one build: the public marketing
+      // Three independent HTML entries in one build: the public marketing
       // landing page at the real repo root (see scripts/sync-landing.mjs,
       // which regenerates it from marketing/ before every build/dev run),
       // and the React app, relocated from root to app/ so the landing page
-      // could take "/" as the homepage.
+      // could take "/" as the homepage. support-photos.html is the sign-in
+      // page that support issues and emails link to for attached photos.
       input: {
         main: "index.html",
         app: "app/index.html",
+        supportPhotos: "support-photos.html",
       },
     },
   },

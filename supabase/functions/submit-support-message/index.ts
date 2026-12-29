@@ -9,6 +9,8 @@
 // Also emails the user a receipt confirmation from support@myhouseos.com via
 // Resend. Requires the RESEND_API_KEY secret (and myhouseos.com verified in
 // Resend). Optional: SUPPORT_FROM_EMAIL to override the sender.
+// Photos are never put in the issue or email, only a link to PHOTOS_PAGE_URL,
+// where the sender or an admin has to sign in (migration 0042).
 // Deploy via `supabase functions deploy submit-support-message --no-verify-jwt`.
 //
 // "Enforce JWT Verification" must be OFF for this function (same reason as
@@ -26,6 +28,8 @@ const CORS_HEADERS = {
 };
 
 const GITHUB_REPO = "s198e096/MyHome-OS";
+// support-photos.html at the repo root, deployed with the web app on Vercel.
+const PHOTOS_PAGE_URL = "https://myhouse-os.vercel.app/support-photos.html";
 const VALID_TYPES = ["bug", "feedback"];
 // The category chosen in the app's dropdown becomes the issue title prefix.
 const TITLE_PREFIX: Record<string, string> = {
@@ -40,8 +44,7 @@ const VALID_CATEGORIES: Record<string, string[]> = {
 };
 
 // Only accept photos the user uploaded to their own storage folder, capped, so
-// a caller can't put outside links or arbitrary markdown/HTML into the issue or
-// email.
+// a caller can't save outside links or someone else's file with the message.
 function cleanPhotoUrls(input: unknown, userId: string): string[] {
   if (!Array.isArray(input)) return [];
   return input
@@ -49,9 +52,11 @@ function cleanPhotoUrls(input: unknown, userId: string): string[] {
     .slice(0, 5);
 }
 
+const photoCount = (n: number) => `${n} photo${n === 1 ? "" : "s"}`;
+
 // Never throws - a failed issue creation shouldn't cost the user their
 // submission, which is already safely saved by the time this runs.
-async function createGithubIssue(category: string, message: string, meta: Record<string, string | undefined>, photoUrls: string[] = []) {
+async function createGithubIssue(category: string, message: string, meta: Record<string, string | undefined>, photosLink: string | null, photos: number) {
   const token = Deno.env.get("GITHUB_TOKEN");
   if (!token) {
     console.error("GITHUB_TOKEN is not configured - skipping issue creation.");
@@ -62,7 +67,7 @@ async function createGithubIssue(category: string, message: string, meta: Record
     const title = `${TITLE_PREFIX[category] || "[Support]"} ${firstLine}`;
     const body = [
       message.trim(),
-      ...(photoUrls.length ? ["", ...photoUrls.map((u, i) => `![Attachment ${i + 1}](${u})`)] : []),
+      ...(photosLink ? ["", `[View ${photoCount(photos)}](${photosLink}) (admin sign-in required)`] : []),
       "",
       "---",
       `Submitted by user: ${meta.userId || "unknown"}`,
@@ -91,7 +96,7 @@ const escapeHtml = (t: string) =>
   t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 // Never throws - the submission is already saved.
-async function sendConfirmationEmail(to: string | undefined, type: string, message: string, photoUrls: string[] = []) {
+async function sendConfirmationEmail(to: string | undefined, type: string, message: string, photosLink: string | null, photos: number) {
   const key = Deno.env.get("RESEND_API_KEY");
   if (!key || !to) {
     console.error("RESEND_API_KEY missing or user has no email - skipping confirmation email.");
@@ -101,8 +106,8 @@ async function sendConfirmationEmail(to: string | undefined, type: string, messa
     const isBug = type === "bug";
     const what = isBug ? "bug report/complaint" : "feedback/suggestion";
     const from = Deno.env.get("SUPPORT_FROM_EMAIL") || `MyHome OS Support <${SUPPORT_EMAIL}>`;
-    const text = `Hi,\n\nThanks for getting in touch - we've received your ${what} and our team will review it.\n\nWhat you sent us:\n\n${message}${photoUrls.length ? `\n\nAttached photos:\n${photoUrls.join("\n")}` : ""}\n\nIf you need to add anything, just reply to this email.\n\nMyHome OS Support`;
-    const html = `<p>Hi,</p><p>Thanks for getting in touch - we've received your ${what} and our team will review it.</p><p><strong>What you sent us:</strong></p><blockquote style="white-space:pre-wrap">${escapeHtml(message)}</blockquote>${photoUrls.map((u) => `<p><img src="${escapeHtml(u)}" style="max-width:320px" alt="Attachment"></p>`).join("")}<p>If you need to add anything, just reply to this email.</p><p>MyHome OS Support</p>`;
+    const text = `Hi,\n\nThanks for getting in touch - we've received your ${what} and our team will review it.\n\nWhat you sent us:\n\n${message}${photosLink ? `\n\nYou attached ${photoCount(photos)}. Sign in to view: ${photosLink}` : ""}\n\nIf you need to add anything, just reply to this email.\n\nMyHome OS Support`;
+    const html = `<p>Hi,</p><p>Thanks for getting in touch - we've received your ${what} and our team will review it.</p><p><strong>What you sent us:</strong></p><blockquote style="white-space:pre-wrap">${escapeHtml(message)}</blockquote>${photosLink ? `<p>You attached ${photoCount(photos)}. <a href="${photosLink}">Sign in to view</a></p>` : ""}<p>If you need to add anything, just reply to this email.</p><p>MyHome OS Support</p>`;
     const resp = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
@@ -153,7 +158,12 @@ Deno.serve(async (req) => {
     // Older app builds don't send a category - fall back to the form's own.
     const issueCategory = VALID_CATEGORIES[type].includes(category) ? category : type;
 
+    // Chosen here because the link needs it, and the insert doesn't return it.
+    const messageId = crypto.randomUUID();
+    const photosLink = photoUrls.length > 0 ? `${PHOTOS_PAGE_URL}?id=${messageId}` : null;
+
     const { error: insertError } = await supabaseAuthed.from("support_messages").insert({
+      id: messageId,
       type,
       message: trimmed,
       photo_urls: photoUrls,
@@ -164,9 +174,9 @@ Deno.serve(async (req) => {
 
     // Best-effort - awaited so logs are useful, but its own failure never
     // surfaces to the caller; the submission above already succeeded.
-    await createGithubIssue(issueCategory, trimmed, { userId: user.id, appVersion, platform }, photoUrls);
+    await createGithubIssue(issueCategory, trimmed, { userId: user.id, appVersion, platform }, photosLink, photoUrls.length);
 
-    await sendConfirmationEmail(user.email, type, trimmed, photoUrls);
+    await sendConfirmationEmail(user.email, type, trimmed, photosLink, photoUrls.length);
 
     return new Response(JSON.stringify({ ok: true }), {
       headers: { ...CORS_HEADERS, "Content-Type": "application/json" },

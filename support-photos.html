@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Support message · MyHouse OS</title>
+<style>
+  body { font-family: -apple-system, system-ui, sans-serif; background: #F7F8F2; color: #1c1917; display: flex; justify-content: center; min-height: 100vh; margin: 0; padding: 32px 16px; box-sizing: border-box; }
+  main { width: 100%; max-width: 640px; }
+  .card { background: #fff; border: 1px solid #E0E8D3; border-radius: 16px; padding: 24px; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  .sub { font-size: 13px; color: #6b645d; margin: 0 0 16px; }
+  label { display: block; font-size: 13px; color: #44403c; margin: 14px 0 6px; }
+  input { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #E0E8D3; border-radius: 10px; font-size: 16px; }
+  button { padding: 12px 16px; border: none; border-radius: 10px; background: #3F6212; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: 0.6; cursor: default; }
+  #signin-form button { width: 100%; margin-top: 20px; }
+  .message { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.5; margin: 0 0 16px; }
+  #photos img { display: block; max-width: 100%; border-radius: 10px; margin-top: 12px; }
+  .error { color: #B91C1C; font-size: 13px; margin: 12px 0 0; }
+  .account { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; color: #6b645d; margin-top: 16px; }
+  .account button { background: none; color: #3F6212; padding: 8px 0; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <main>
+    <div class="card">
+      <p id="status" role="status">Loading…</p>
+
+      <form id="signin-form" hidden>
+        <h1>Sign in to MyHouse OS</h1>
+        <p class="sub">Only the person who sent this message and MyHouse OS admins can see it.</p>
+        <label for="email">Email</label>
+        <input type="email" id="email" autocomplete="username" required />
+        <label for="password">Password</label>
+        <input type="password" id="password" autocomplete="current-password" required />
+        <button type="submit" id="signin-button">Sign in</button>
+        <p id="signin-error" class="error" role="alert" hidden></p>
+      </form>
+
+      <div id="message-view" hidden>
+        <h1>Support message</h1>
+        <p id="sent" class="sub"></p>
+        <p id="message" class="message"></p>
+        <div id="photos"></div>
+      </div>
+    </div>
+
+    <div id="account" class="account" hidden>
+      <span id="signed-in-as"></span>
+      <button type="button" id="signout">Sign out</button>
+    </div>
+  </main>
+  <script type="module" src="/src/support-photos.js"></script>
+</body>
+</html>
