@@ -54,7 +54,7 @@ Env vars: `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY` (web), `EXPO_PUB
 - **JWT verification is off at the gateway for nearly every function**, because it would reject CORS preflights. Each function must therefore authenticate its caller itself, usually with `auth.getUser(token)`. The exception is `refresh-property-values`: a pg_cron job calls it with the service role key and it has no check of its own, so deploy it **without** `--no-verify-jwt`.
 - **Limits are enforced in the database**; the app's constants only drive wording. The Free plan's 10-active-system limit is a trigger, and AI use goes through the `claim_ai_use` RPC (chat: 100,000 tokens per rolling 24 hours; auto-fill: 10 in total). Billing columns on `profiles` can only be written by the service role, normally `stripe-webhook`.
 - **Complete tasks through the `complete_task` RPC**, never by updating the row: it also schedules the next occurrence of a recurring task in the same transaction.
-- User files are in the `photos` storage bucket, under a folder per user id.
+- User files are in the `photos` storage bucket, under a folder per user id. Only the owner can read them through the storage API, plus admins (`admin_users`) for photos attached to a support message (migration 0042). The bucket is still public, so direct links work for anyone until both apps load photos with the user's sign-in. Support issues and emails link to `support-photos.html`, never to a photo.
 - Supabase serves HTML from edge functions as plain text, so user-facing pages must be hosted elsewhere (hence `mcp-login.html`) or be redirects (`checkout-redirect`).
 
 ### AI and MCP
@@ -70,4 +70,3 @@ Found 2026-12-22. Remove an entry once it's fixed.
 - **The AI tools are missing many system categories.** `VALID_SYSTEM_CATEGORIES` in `ask-assistant/tools.ts` and `mcp-server/index.ts` lacks 42 keys that are in `CATEGORY_META`, e.g. `pool`, `smoke_detector`, `sump_pump`, `electrical_panel`. A few are only picker tiles (`hvac`, `structure`, `garage`, `roof_ventilation`) and should stay out. `mcp-server` also accepts `chimney`, which `ask-assistant` doesn't.
 - **`refresh-property-values` has no caller check in its code** and relies entirely on the gateway's JWT check. That check may also accept the app's public key, which would let outsiders trigger paid RentCast lookups (not tested). The fix would be to verify the service role key inside the function.
 - **`npx expo lint` fails** in `mobile/` with one error: `react-hooks/set-state-in-effect` in `src/lib/app-data-context.js`, where the sign-out branch of the data-loading effect resets state.
-- **The web build is unverified.** Root `node_modules` wasn't installed when this was written; run `npm install` in the repo root before `npm run build`.

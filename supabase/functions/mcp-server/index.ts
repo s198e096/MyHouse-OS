@@ -113,14 +113,19 @@ function describeSystemRow(s: Record<string, unknown>): string {
 }
 
 // Removes a deleted document's file from storage, same as the app's
-// deleteDocument. Best-effort: the document is gone either way.
+// deleteDocument. Best-effort: the document is gone either way. `admin` skips
+// the storage policies and photo_url can be any link the user chose, so only
+// files in the user's own folder may be removed.
 // deno-lint-ignore no-explicit-any
-async function removeStoredPhoto(admin: any, url: unknown) {
+async function removeStoredPhoto(admin: any, userId: string, url: unknown) {
   if (typeof url !== "string") return;
   const m = url.match(/\/storage\/v1\/object\/public\/photos\/([^?#]+)(?:[?#].*)?$/i);
   if (!m) return;
   try {
-    await admin.storage?.from("photos").remove([decodeURIComponent(m[1])]);
+    const path = decodeURIComponent(m[1]);
+    const [folder, ...rest] = path.split("/");
+    if (folder !== userId || rest.length === 0 || rest.some((part) => !part || part === "." || part === "..")) return;
+    await admin.storage?.from("photos").remove([path]);
   } catch {
     // ignore
   }
@@ -614,7 +619,7 @@ async function executeTool(
       for (const doc of docs ?? []) {
         const { error: docError } = await admin.from("documents").delete().eq("id", doc.id).eq("user_id", userId);
         if (docError) failed += 1;
-        else await removeStoredPhoto(admin, doc.photo_url);
+        else await removeStoredPhoto(admin, userId, doc.photo_url);
       }
       for (const task of openTasks ?? []) {
         const { error: taskError } = await admin.from("tasks").delete().eq("id", task.id).eq("user_id", userId);
