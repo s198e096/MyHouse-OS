@@ -5,6 +5,7 @@ import { systemFields, CONDITION_OPTIONS, conditionLabel } from "../lib/system-f
 import { HVAC_TYPES } from "../lib/system-types.js";
 import { scannedModelNumber, labelFillSummary } from "../lib/scan-result.js";
 import { manufactureDateToInstalled } from "../lib/manufacture-date.js";
+import { TIME_UNITS } from "../lib/task-completion.js";
 import { scanSystemLabel } from "../lib/db.js";
 import PhotoPicker from "./PhotoPicker.jsx";
 import MultiPhotoPicker from "./MultiPhotoPicker.jsx";
@@ -73,6 +74,8 @@ export default function ItemFields({
   recurrence, setRecurrence,
   amount, setAmount,
   category, setCategory,
+  // The owner's own time on the job, entered in whatever unit suits (saved as hours).
+  expenseTime, setExpenseTime, expenseTimeUnit, setExpenseTimeUnit,
   systemId, setSystemId,
   docType, setDocType,
   photoUrl, setPhotoUrl,
@@ -278,6 +281,29 @@ export default function ItemFields({
             <option>Replacement</option>
             <option>Inspection</option>
           </select>
+
+          <div className="text-[12.5px] text-stone-500 mb-1">Time you spent (optional)</div>
+          <div className="flex gap-2 mb-2">
+            <input
+              value={expenseTime}
+              onChange={(e) => setExpenseTime(e.target.value)}
+              placeholder="e.g. 2"
+              inputMode="decimal"
+              className="flex-1 px-3 py-2 rounded-lg text-[15.5px]"
+              style={{ border: "1px solid #E0E8D3" }}
+            />
+            <select
+              value={expenseTimeUnit}
+              onChange={(e) => setExpenseTimeUnit(e.target.value)}
+              className="px-2 py-2 rounded-lg text-[15.5px]"
+              style={{ border: "1px solid #E0E8D3" }}
+            >
+              {TIME_UNITS.map((u) => (
+                <option key={u.value} value={u.value}>{u.label}</option>
+              ))}
+            </select>
+          </div>
+          <div className="text-[11px] text-stone-400 mb-2">Adds to the time-spent chart on the Costs page.</div>
         </>
       )}
 

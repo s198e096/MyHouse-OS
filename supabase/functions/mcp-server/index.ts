@@ -542,6 +542,8 @@ async function executeTool(
       });
       if ("error" in built) return { ok: false, message: built.error };
       const { patch } = built;
+      // Time logged here is the owner's own, so it counts as a do-it-yourself job.
+      if ("time_spent_hours" in input) patch.diy = patch.time_spent_hours ? true : null;
       if (Object.keys(patch).length === 0) return { ok: false, message: "Nothing to change: pass at least one field." };
       const { data, error } = await updateById(admin, userId, "expenses", expenseId, patch);
       if (error) return { ok: false, message: error.message };
