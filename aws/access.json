@@ -1,0 +1,22 @@
+{
+  "about": "How the API acts as each kind of caller. Connect as `login`. For every request open a transaction, SET LOCAL ROLE to `role`, apply each of `settings` with set_config(name, value, true), run the queries, then commit. Both must be local to the transaction, so a pooled connection never carries one caller's identity into the next request. Replace {user_id} with the `sub` of an access token whose signature and expiry have been verified against Supabase Auth; never take it from anything else in the request.",
+  "login": "app_login",
+  "signed_in_user": {
+    "role": "authenticated",
+    "settings": {
+      "request.jwt.claims": "{\"sub\":\"{user_id}\",\"role\":\"authenticated\"}"
+    }
+  },
+  "visitor": {
+    "role": "anon",
+    "settings": {
+      "request.jwt.claims": "{\"role\":\"anon\"}"
+    }
+  },
+  "server": {
+    "role": "service_role",
+    "settings": {
+      "request.jwt.claims": "{\"role\":\"service_role\"}"
+    }
+  }
+}
