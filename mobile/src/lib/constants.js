@@ -762,11 +762,20 @@ export const APPLIANCE_NAMES = [
 // Which categories each onboarding step offers, and in which order they're
 // walked through after the property step.
 export const ONBOARDING_SYSTEM_CATEGORIES = ["hvac_indoor", "hvac_outdoor", "water_heater", "plumbing", "electrical"];
+// "chimney" was added here (alongside STRUCTURE_CATEGORIES below, which the
+// onboarding structure step actually offers) so SystemDetailsStep's
+// isStructure check gives it the condition-photo flow instead of the
+// "take a picture of the label" one — a chimney has no manufacturer label.
 export const ONBOARDING_STRUCTURE_CATEGORIES = [
-  "roof", "windows", "doors", "exterior", "balcony", "deck", "garden", "gutters",
+  "roof", "windows", "doors", "exterior", "balcony", "chimney", "deck", "garden", "gutters",
   "irrigation_system", "outdoor_drainage", "fence", "landscaping", "pond", "fire_pit", "pool", "hot_tub",
 ];
 export const ONBOARDING_FIXTURE_CATEGORIES = PLUMBING_CATEGORIES;
+// The electrical subsystems onboarding's own quick-add step offers -
+// generator, solar and EV charger stay their own dedicated guided
+// walkthroughs (see HvacOnboardingStep-style steps in OnboardingScreen.js)
+// even though they're also part of ELECTRICAL_CATEGORIES.
+export const ONBOARDING_ELECTRICAL_CATEGORIES = ["electrical_panel", "battery_storage"];
 
 export const FILTER_OPTIONS = [
   { key: "1in", label: '1" filter', days: 60 },
