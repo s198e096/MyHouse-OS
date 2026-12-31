@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { View, Text, Pressable, ScrollView, Modal } from "react-native";
+import { View, Text, Pressable, ScrollView, Modal, TextInput } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
-import { Clock, CheckCircle2, MessageCircle, AlertTriangle, Receipt, ArrowUpCircle, FileText, Wrench } from "lucide-react-native";
-import { PRIMARY, HERO_BG_TOP, HERO_BG_BOTTOM, STATUS_COLOR, systemName } from "../lib/constants.js";
+import { Clock, CheckCircle2, Sparkles, Send, SquarePen, AlertTriangle, Receipt, ArrowUpCircle, FileText, Wrench } from "lucide-react-native";
+import { PRIMARY, HERO_BG_TOP, HERO_BG_BOTTOM, ACCENT_YELLOW, STATUS_COLOR, systemName } from "../lib/constants.js";
 import { CURRENT_YEAR, CURRENT_MONTH, daysUntil, money } from "../lib/forecast.js";
 import { fmtPropertyName } from "../lib/address-format.js";
 import SelectModal from "../components/SelectModal.js";
@@ -11,8 +11,11 @@ import ActionMenuModal from "../components/ActionMenuModal.js";
 import Avatar from "../components/Avatar.js";
 import TutorialTip, { Spotlight } from "../components/TutorialTip.js";
 
+// "Chat with AI" used to be item 1 of 6 in this generic menu. It now has its
+// own standing invitation (AskHomeBanner below), the same promotion the web
+// Home screen already gives it, so it's dropped from here rather than kept
+// as a redundant second way in.
 const HOME_ACTIONS = [
-  { value: "chat", label: "Chat with AI", description: "Ask anything about your home", icon: MessageCircle },
   { value: "problem", label: "Report a problem", description: "Something wrong with a system", icon: AlertTriangle },
   { value: "expense", label: "Report an expense", description: "Log what you spent", icon: Receipt },
   { value: "upgrade", label: "Upgrade a system", description: "Replace or improve a system", icon: ArrowUpCircle },
@@ -20,7 +23,102 @@ const HOME_ACTIONS = [
   { value: "request-service", label: "Request service", description: "Coming soon", icon: Wrench },
 ];
 
-function HomeHero({ todoCount, overdueCount, systemsCount, profile, estimatedValue, onOpenAccount, onOpenAssistant, onNavigate, tutorial }) {
+// The flagship entry point: a standing invitation to ask, not one option
+// among several in a menu. Mirrors the web Home screen's own AskHomeBanner
+// (Sparkles icon, live input) so the two surfaces give AI the same weight.
+function AskHomeBanner({ onAsk, onOpen, onStartNew }) {
+  const [value, setValue] = useState("");
+
+  function submit(text) {
+    const q = (text ?? value).trim();
+    if (!q) return;
+    setValue("");
+    onAsk(q);
+  }
+
+  function startNew() {
+    const draft = value.trim();
+    setValue("");
+    onStartNew(draft || undefined);
+  }
+
+  return (
+    <View
+      className="rounded-2xl bg-white mb-5"
+      style={{
+        borderWidth: 1,
+        borderColor: "#E0E8D3",
+        padding: 16,
+        gap: 14,
+        // The ambient shadow this system reserves for things that need to
+        // read as "above" the page (see Elevation & Depth in DESIGN.md) —
+        // used here, as on a promo card, to set this apart from the flat
+        // task rows around it.
+        shadowColor: "#0A0F07",
+        shadowOpacity: 0.14,
+        shadowRadius: 16,
+        shadowOffset: { width: 0, height: 6 },
+        elevation: 6,
+      }}
+    >
+      <Pressable onPress={onOpen} className="flex-row items-start gap-3 active:opacity-60">
+        <View
+          className="rounded-xl items-center justify-center"
+          style={{ width: 38, height: 38, backgroundColor: "#FEFCE8", borderWidth: 1.5, borderColor: ACCENT_YELLOW }}
+        >
+          <Sparkles size={18} color={PRIMARY} />
+        </View>
+        <View className="flex-1 min-w-0">
+          <Text className="text-[16.5px] font-bold" style={{ color: PRIMARY }}>What do you want to know?</Text>
+          <Text className="text-[12.5px] text-stone-500 mt-0.5" style={{ lineHeight: 17 }}>
+            I can see your systems, tasks, and costs — ask me anything.
+          </Text>
+        </View>
+      </Pressable>
+
+      <View className="flex-row items-center gap-2.5">
+        <TextInput
+          value={value}
+          onChangeText={setValue}
+          placeholder="Ask anything about your home..."
+          placeholderTextColor="#A8A29E"
+          returnKeyType="send"
+          onSubmitEditing={() => submit()}
+          className="flex-1 text-[14px]"
+          style={{
+            backgroundColor: "#F5F8F0",
+            borderWidth: 1,
+            borderColor: "#E0E8D3",
+            borderRadius: 999,
+            paddingHorizontal: 14,
+            paddingVertical: 10,
+            color: "#1C1917",
+          }}
+        />
+        <Pressable
+          onPress={startNew}
+          accessibilityLabel="Start a new chat instead"
+          hitSlop={8}
+          className="items-center justify-center active:opacity-60"
+          style={{ width: 36, height: 36, borderRadius: 999, borderWidth: 1, borderColor: "#E0E8D3", backgroundColor: "#fff" }}
+        >
+          <SquarePen size={15} color={PRIMARY} />
+        </Pressable>
+        <Pressable
+          onPress={() => submit()}
+          disabled={!value.trim()}
+          accessibilityLabel="Send"
+          className="items-center justify-center active:opacity-60"
+          style={{ width: 40, height: 40, borderRadius: 999, backgroundColor: PRIMARY, opacity: value.trim() ? 1 : 0.4 }}
+        >
+          <Send size={16} color="#fff" />
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+function HomeHero({ todoCount, overdueCount, systemsCount, profile, estimatedValue, onOpenAccount, onNavigate, tutorial }) {
   const greeting = overdueCount > 0 ? "Your home needs\nsome attention" : "Your home is in\ngreat shape";
   const insets = useSafeAreaInsets();
   const [actionsOpen, setActionsOpen] = useState(false);
@@ -33,7 +131,6 @@ function HomeHero({ todoCount, overdueCount, systemsCount, profile, estimatedVal
     else if (value === "upgrade") onNavigate("/upgrade-system");
     else if (value === "report") onNavigate("/reports");
     else if (value === "request-service") setRequestServiceOpen(true);
-    else onOpenAssistant();
   }
 
   return (
@@ -113,7 +210,7 @@ function HomeHero({ todoCount, overdueCount, systemsCount, profile, estimatedVal
           <TutorialTip
             step={tutorial.step}
             total={tutorial.total}
-            text="Tap here anytime to report a problem with a system, log an expense, upgrade a system, generate a house report, or chat with an AI that knows your home."
+            text="Tap here anytime to report a problem with a system, log an expense, upgrade a system, or generate a house report."
             onNext={tutorial.next}
             onBack={tutorial.back}
             onSkip={tutorial.skip}
@@ -292,6 +389,18 @@ export default function HomeScreen({
   const systemsValue = activeSystems.reduce((s, sys) => s + (sys.replacementCost || 0), 0);
   const estimatedValue = profile.propertyValue != null ? profile.propertyValue + systemsValue : null;
 
+  // No `startNew` here: this continues whatever conversation was last
+  // active instead of forking a new one for every question asked from
+  // Home — the same choice the web Home screen makes. The "new chat"
+  // button next to the input is the explicit escape hatch.
+  function handleAsk(question) {
+    onOpenAssistant({ prefill: question, autoSend: true });
+  }
+
+  function handleStartNew(draft) {
+    onOpenAssistant({ startNew: true, prefill: draft });
+  }
+
   return (
     <ScrollView className="flex-1 bg-[#F5F8F0]" contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
       <HomeHero
@@ -301,12 +410,17 @@ export default function HomeScreen({
         profile={profile}
         estimatedValue={estimatedValue}
         onOpenAccount={onOpenAccount}
-        onOpenAssistant={onOpenAssistant}
         onNavigate={onNavigate}
         tutorial={tutorial}
       />
 
       <View className="px-4">
+        <AskHomeBanner
+          onAsk={handleAsk}
+          onOpen={() => onOpenAssistant({})}
+          onStartNew={handleStartNew}
+        />
+
         <UpcomingTasksList tasks={thisMonthTasks} systemById={systemById} onComplete={onCompleteTask} onPressTask={setTaskMenuTask} />
         <OverdueTasksList tasks={overdueTasks} systemById={systemById} onComplete={onCompleteTask} onPressTask={setTaskMenuTask} />
 
