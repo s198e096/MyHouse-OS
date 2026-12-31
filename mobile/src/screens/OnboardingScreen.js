@@ -11,8 +11,15 @@ import {
   STATUS_COLOR,
   STATUS_BG,
   CATEGORY_META,
+  GARAGE_CATEGORIES,
   ONBOARDING_STRUCTURE_CATEGORIES,
   ONBOARDING_FIXTURE_CATEGORIES,
+  ONBOARDING_ELECTRICAL_CATEGORIES,
+  STRUCTURE_CATEGORIES,
+  ROOF_LEAF_CATEGORIES,
+  SECURITY_CATEGORIES,
+  FIRE_SAFETY_CATEGORIES,
+  APPLIANCE_NAMES,
   FREE_SYSTEM_LIMIT,
   systemIcon,
   defaultExpectedLifeYears,
@@ -567,7 +574,7 @@ function SystemDetailsStep({ system, onDone }) {
   // label photo is added for it — same for the appliance checklist, which
   // writes the appliance's own name (e.g. "Refrigerator") into `brand` as a
   // placeholder, not an actual manufacturer brand.
-  const isGenericApplianceLabel = system.category === "appliance" && COMMON_APPLIANCES.includes(sysBrand.replace(/ \d+$/, ""));
+  const isGenericApplianceLabel = system.category === "appliance" && APPLIANCE_NAMES.includes(sysBrand.replace(/ \d+$/, ""));
   const hasRealBrand = sysBrand && !GENERIC_UNIT_LABELS.has(sysBrand) && !isGenericApplianceLabel;
   const labelReadWanted = !!photoUrl && !isStructure && !hasRealBrand && !sysModel && !aiFill.exhausted;
 
@@ -1452,64 +1459,49 @@ function WaterHeaterOnboardingStep({ hasExisting, onBack, onDone }) {
   );
 }
 
-// A garage door is always a single unit with nothing to pick a type of, so
-// unlike HVAC/water heater there's no "know your type?" sub-step — "Yes"
-// adds it straight away.
-function GarageOnboardingStep({ hasExisting, onBack, onDone }) {
-  const { addSystem } = useAppData();
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
+// The garage has two independent subsystems — the door itself and its
+// opener — so instead of a single yes/no (which only ever added the door),
+// this is a checklist of both; either, neither, or both can be ticked.
+// Nothing here has a type to pick, so each ticked item is added straight away
+// on Continue. Already-added ones are pre-ticked and never re-added, but
+// unticking one doesn't delete it — same "only ever adds" rule as elsewhere
+// in onboarding.
+const GARAGE_CHECKLIST_CATEGORIES = GARAGE_CATEGORIES;
 
-  async function handleYes() {
-    if (hasExisting) return onDone();
-    setSaving(true);
-    setError("");
-    try {
-      await addSystem({ category: "garage_door", brand: null, model: null, location: "" });
-      onDone();
-    } catch {
-      setError("Couldn't save. Try again.");
-      setSaving(false);
-    }
-  }
+// What the "Add your structure" quick-add step actually offers: everything
+// in STRUCTURE_CATEGORIES except "roof" itself, which — like "roof_ventilation"
+// — is only ever a tile that opens a further picker elsewhere in the app (see
+// categoryPickerFor/groupPickers in ItemFormScreen.js); no system is ever
+// saved under it. In its place, every real roof subsystem (ROOF_LEAF_CATEGORIES)
+// is offered directly, so a roof's own subsystems show up as their own tiles
+// here instead of collapsing into one ambiguous "Roof" entry.
+const STRUCTURE_ADD_CATEGORIES = [
+  ...STRUCTURE_CATEGORIES.filter((c) => c !== "roof"),
+  ...ROOF_LEAF_CATEGORIES,
+];
 
-  return (
-    <OnboardingGuideScreen title="Garage door" skipSubject="the garage door" onBackPress={onBack} onSkip={onDone}>
-      <Text className="text-[13.5px] text-stone-700 mb-4 text-center">Do you have a garage?</Text>
-      <Pressable
-        onPress={handleYes}
-        disabled={saving}
-        className="w-full py-2.5 rounded-lg items-center mb-2 active:opacity-60"
-        style={{ backgroundColor: PRIMARY, opacity: saving ? 0.6 : undefined }}
-      >
-        <Text className="text-[13.5px] font-semibold text-white">{saving ? "Saving..." : "Yes"}</Text>
-      </Pressable>
-      <Pressable onPress={onDone} disabled={saving} className="w-full py-2.5 rounded-lg items-center active:opacity-60" style={fieldStyle}>
-        <Text className="text-[13.5px] font-semibold text-stone-700">No</Text>
-      </Pressable>
-      {!!error && <Text className="text-[12px] text-center mt-2" style={{ color: STATUS_COLOR.red }}>{error}</Text>}
-    </OnboardingGuideScreen>
+function GarageOnboardingStep({ onBack, onDone }) {
+  const { systems, addSystem } = useAppData();
+  const existing = (category) => systems.some((s) => s.category === category);
+  const [selected, setSelected] = useState(() =>
+    Object.fromEntries(GARAGE_CHECKLIST_CATEGORIES.map((c) => [c, existing(c)]))
   );
-}
-
-// Framed around general exterior upkeep rather than a single system — "yes"
-// to maintaining the exterior doesn't by itself add anything (there's no
-// one system that represents "the exterior") — it leads to suggesting the
-// one maintenance item most homeowners who said yes actually have: gutters
-// and downspouts, added as a single combined system since they're serviced
-// together.
-function GuttersOnboardingStep({ hasExisting, onBack, onDone }) {
-  const { addSystem } = useAppData();
-  const [subStep, setSubStep] = useState("ask");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  async function handleAddGutters() {
-    if (hasExisting) return onDone();
+  function toggle(category) {
+    setSelected((prev) => ({ ...prev, [category]: !prev[category] }));
+  }
+
+  async function handleContinue() {
     setSaving(true);
     setError("");
     try {
-      await addSystem({ category: "gutters", brand: null, model: null, location: "" });
+      for (const category of GARAGE_CHECKLIST_CATEGORIES) {
+        if (selected[category] && !existing(category)) {
+          await addSystem({ category, brand: null, model: null, location: "" });
+        }
+      }
       onDone();
     } catch {
       setError("Couldn't save. Try again.");
@@ -1517,40 +1509,39 @@ function GuttersOnboardingStep({ hasExisting, onBack, onDone }) {
     }
   }
 
-  if (subStep === "ask") {
-    return (
-      <OnboardingGuideScreen title="House exterior" skipSubject="house exterior upkeep" onBackPress={onBack} onSkip={onDone}>
-        <Text className="text-[13.5px] text-stone-700 mb-4 text-center">Do you maintain the exterior of your house?</Text>
-        <Pressable
-          onPress={() => setSubStep("suggest")}
-          className="w-full py-2.5 rounded-lg items-center mb-2 active:opacity-60"
-          style={{ backgroundColor: PRIMARY }}
-        >
-          <Text className="text-[13.5px] font-semibold text-white">Yes</Text>
-        </Pressable>
-        <Pressable onPress={onDone} className="w-full py-2.5 rounded-lg items-center active:opacity-60" style={fieldStyle}>
-          <Text className="text-[13.5px] font-semibold text-stone-700">No</Text>
-        </Pressable>
-      </OnboardingGuideScreen>
-    );
-  }
-
-  // subStep === "suggest"
   return (
-    <OnboardingGuideScreen title="House exterior" skipSubject="gutters & downspouts" onBackPress={() => setSubStep("ask")} onSkip={onDone}>
-      <Text className="text-[13.5px] text-stone-700 mb-4 text-center">Add gutters & downspouts as a system?</Text>
+    <OnboardingGuideScreen title="Garage" skipSubject="the garage" onBackPress={onBack} onSkip={onDone}>
+      <Text className="text-[13.5px] text-stone-700 mb-4 text-center">Do you have a garage? Select what you&apos;d like to add.</Text>
+      <View className="rounded-xl bg-white px-3 mb-4" style={fieldStyle}>
+        {GARAGE_CHECKLIST_CATEGORIES.map((category, i) => {
+          const checked = !!selected[category];
+          return (
+            <Pressable
+              key={category}
+              onPress={() => toggle(category)}
+              className="flex-row items-center gap-2 py-2.5 active:opacity-60"
+              style={{ borderBottomWidth: i < GARAGE_CHECKLIST_CATEGORIES.length - 1 ? 1 : 0, borderBottomColor: "#E7EEDB" }}
+            >
+              <View
+                className="items-center justify-center rounded"
+                style={{ width: 20, height: 20, backgroundColor: checked ? PRIMARY : "white", borderWidth: checked ? 0 : 1, borderColor: "#D8D5CB" }}
+              >
+                {checked && <Check size={14} color="white" />}
+              </View>
+              <Text className="text-[13.5px] text-stone-800">{CATEGORY_META[category].label}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      {!!error && <Text className="text-[12px] text-center mb-2" style={{ color: STATUS_COLOR.red }}>{error}</Text>}
       <Pressable
-        onPress={handleAddGutters}
+        onPress={handleContinue}
         disabled={saving}
-        className="w-full py-2.5 rounded-lg items-center mb-2 active:opacity-60"
+        className="w-full py-2.5 rounded-lg items-center active:opacity-60"
         style={{ backgroundColor: PRIMARY, opacity: saving ? 0.6 : undefined }}
       >
-        <Text className="text-[13.5px] font-semibold text-white">{saving ? "Saving..." : "Yes"}</Text>
+        <Text className="text-[13.5px] font-semibold text-white">{saving ? "Saving..." : "Continue"}</Text>
       </Pressable>
-      <Pressable onPress={onDone} disabled={saving} className="w-full py-2.5 rounded-lg items-center active:opacity-60" style={fieldStyle}>
-        <Text className="text-[13.5px] font-semibold text-stone-700">No</Text>
-      </Pressable>
-      {!!error && <Text className="text-[12px] text-center mt-2" style={{ color: STATUS_COLOR.red }}>{error}</Text>}
     </OnboardingGuideScreen>
   );
 }
@@ -1583,26 +1574,12 @@ function YesNoPrompt({ title, question, yesLabel = "Yes", noLabel = "No, skip th
   );
 }
 
-// List of common household appliances for the checklist below. Anything
-// not listed can still be added later from the Systems tab — this just
-// covers the common case faster than typing each one in by hand.
-const COMMON_APPLIANCES = [
-  "Refrigerator",
-  "Dishwasher",
-  "Washing Machine",
-  "Dryer",
-  "Microwave",
-  "Oven / Range",
-  "Freezer",
-  "Garbage Disposal",
-  "Range Hood",
-  "Water Softener",
-];
-
-// Multi-select checklist for common appliances — faster than the one-at-a-
-// time QuickAddStep flow used for other categories, since there's a known
-// common set to just tick off. Each checked item becomes its own system
-// (category "appliance", brand = the appliance name).
+// Multi-select checklist for every appliance name the app itself offers (see
+// APPLIANCE_NAMES) — faster than the one-at-a-time QuickAddStep flow used for
+// other categories, since there's a known common set to just tick off. Each
+// checked item becomes its own system (category "appliance", brand = the
+// appliance name). Anything not listed can still be added later from the
+// Systems tab under a custom name.
 // How many existing appliance systems already match this common name (the
 // bare name itself, or "<name> <n>" for multiples) — used to pre-check the
 // box and skip re-adding duplicates if onboarding is restarted partway
@@ -1620,7 +1597,7 @@ function existingApplianceCount(systems, name) {
 // (e.g. from a previous, restarted pass through onboarding).
 function applianceQuantitiesFromSystems(systems) {
   const initial = {};
-  for (const name of COMMON_APPLIANCES) {
+  for (const name of APPLIANCE_NAMES) {
     const count = existingApplianceCount(systems, name);
     if (count > 0) initial[name] = count;
   }
@@ -1635,7 +1612,7 @@ function applianceQuantitiesFromSystems(systems) {
 // colliding with it.
 function applianceBrandsToAdd(quantities, systems) {
   const brands = [];
-  for (const name of COMMON_APPLIANCES) {
+  for (const name of APPLIANCE_NAMES) {
     const wanted = quantities[name] || 0;
     const have = existingApplianceCount(systems, name);
     const missing = wanted - have;
@@ -1737,14 +1714,14 @@ function ApplianceChecklistStep({ onBack, onDone, savedSelection, onSelectionCha
       )}
 
       <View className="rounded-xl bg-white px-3 mb-6" style={fieldStyle}>
-        {COMMON_APPLIANCES.map((name, i) => {
+        {APPLIANCE_NAMES.map((name, i) => {
           const qty = quantities[name] || 0;
           const isChecked = qty > 0;
           return (
             <View
               key={name}
               className="flex-row items-center justify-between py-2.5"
-              style={{ borderBottomWidth: i < COMMON_APPLIANCES.length - 1 ? 1 : 0, borderBottomColor: "#E7EEDB" }}
+              style={{ borderBottomWidth: i < APPLIANCE_NAMES.length - 1 ? 1 : 0, borderBottomColor: "#E7EEDB" }}
             >
               <Pressable onPress={() => toggle(name)} className="flex-row items-center gap-2 flex-1 py-1 active:opacity-60" hitSlop={4}>
                 <View
@@ -2135,12 +2112,15 @@ const PROGRESS_STEPS = [
   ["hvac"],
   ["water-heater"],
   ["garage"],
-  ["gutters"],
+  ["structure-ask", "structure-add"],
   ["plumbing-fixtures-ask", "plumbing-fixtures-add"],
+  ["appliances-ask", "appliances-checklist"],
+  ["electrical-ask", "electrical-add"],
   ["generator"],
   ["solar"],
   ["ev-charger"],
-  ["appliances-ask", "appliances-checklist"],
+  ["security-ask", "security-add"],
+  ["fire-safety-ask", "fire-safety-add"],
   ["systems-overview", "fill-details"],
 ];
 
@@ -2514,23 +2494,36 @@ function OnboardingFlow({ onStepChange }) {
   }
 
   if (step === "garage") {
-    const hasExistingGarageDoor = systems.some((s) => s.category === "garage_door");
     return (
       <GarageOnboardingStep
-        hasExisting={hasExistingGarageDoor}
         onBack={() => setStep("water-heater")}
-        onDone={() => setStep("gutters")}
+        onDone={() => setStep("structure-ask")}
       />
     );
   }
 
-  if (step === "gutters") {
-    const hasExistingGutters = systems.some((s) => s.category === "gutters");
+  if (step === "structure-ask") {
     return (
-      <GuttersOnboardingStep
-        hasExisting={hasExistingGutters}
+      <YesNoPrompt
+        title="Add structure systems?"
+        question="Would you like to add your roof, windows, doors, wall paint, balcony, or chimney?"
         onBack={() => setStep("garage")}
+        onYes={() => setStep("structure-add")}
+        onNo={() => setStep("plumbing-fixtures-ask")}
+      />
+    );
+  }
+
+  if (step === "structure-add") {
+    return (
+      <QuickAddStep
+        key="structure-add"
+        title="Add your structure"
+        subtitle="Roof surface, decking, waterproofing, vents, and gutters, plus windows, doors, wall paint, balcony, and chimney — add as many as you have, one at a time."
+        categories={STRUCTURE_ADD_CATEGORIES}
+        doneLabel="Done with structure"
         onDone={() => setStep("plumbing-fixtures-ask")}
+        onBack={() => setStep("structure-ask")}
       />
     );
   }
@@ -2540,9 +2533,9 @@ function OnboardingFlow({ onStepChange }) {
       <YesNoPrompt
         title="Add plumbing systems?"
         question="Would you like to add your water supply, toilets, sinks and faucets, showers and tubs, or pumps?"
-        onBack={() => setStep("gutters")}
+        onBack={() => setStep("structure-ask")}
         onYes={() => setStep("plumbing-fixtures-add")}
-        onNo={() => setStep("generator")}
+        onNo={() => setStep("appliances-ask")}
       />
     );
   }
@@ -2555,8 +2548,57 @@ function OnboardingFlow({ onStepChange }) {
         subtitle="Water supply, toilets, sinks and faucets, showers and tubs, sump pumps, sewage ejectors — add as many as you have, one at a time."
         categories={ONBOARDING_FIXTURE_CATEGORIES}
         doneLabel="Done with plumbing"
-        onDone={() => setStep("generator")}
+        onDone={() => setStep("appliances-ask")}
         onBack={() => setStep("plumbing-fixtures-ask")}
+      />
+    );
+  }
+
+  if (step === "appliances-ask") {
+    return (
+      <YesNoPrompt
+        title="Add appliances?"
+        question="Would you like to add your appliances?"
+        onBack={() => setStep("plumbing-fixtures-ask")}
+        onYes={() => setStep("appliances-checklist")}
+        onNo={() => setStep("electrical-ask")}
+      />
+    );
+  }
+
+  if (step === "appliances-checklist") {
+    return (
+      <ApplianceChecklistStep
+        savedSelection={applianceSelection}
+        onSelectionChange={setApplianceSelection}
+        onBack={() => setStep("appliances-ask")}
+        onDone={() => setStep("electrical-ask")}
+      />
+    );
+  }
+
+  if (step === "electrical-ask") {
+    return (
+      <YesNoPrompt
+        title="Add electrical systems?"
+        question="Would you like to add your electrical panel or a battery storage system?"
+        onBack={() => setStep("appliances-ask")}
+        onYes={() => setStep("electrical-add")}
+        onNo={() => setStep("generator")}
+      />
+    );
+  }
+
+  if (step === "electrical-add") {
+    return (
+      <QuickAddStep
+        key="electrical-add"
+        title="Add your electrical systems"
+        subtitle="Electrical panel, battery storage — add as many as you have, one at a time."
+        categories={ONBOARDING_ELECTRICAL_CATEGORIES}
+        doneLabel="Done with electrical"
+        onDone={() => setStep("generator")}
+        onBack={() => setStep("electrical-ask")}
       />
     );
   }
@@ -2564,7 +2606,7 @@ function OnboardingFlow({ onStepChange }) {
   if (step === "generator") {
     return (
       <GeneratorOnboardingStep
-        onBack={() => setStep("plumbing-fixtures-ask")}
+        onBack={() => setStep("electrical-ask")}
         onDone={() => setStep("solar")}
       />
     );
@@ -2583,30 +2625,59 @@ function OnboardingFlow({ onStepChange }) {
     return (
       <EvChargerOnboardingStep
         onBack={() => setStep("solar")}
-        onDone={() => setStep("appliances-ask")}
+        onDone={() => setStep("security-ask")}
       />
     );
   }
 
-  if (step === "appliances-ask") {
+  if (step === "security-ask") {
     return (
       <YesNoPrompt
-        title="Add appliances?"
-        question="Would you like to add your appliances?"
+        title="Add security and access systems?"
+        question="Would you like to add security cameras, video doorbells, motion detectors, an intrusion alarm, smart locks, or security lighting?"
         onBack={() => setStep("ev-charger")}
-        onYes={() => setStep("appliances-checklist")}
+        onYes={() => setStep("security-add")}
+        onNo={() => setStep("fire-safety-ask")}
+      />
+    );
+  }
+
+  if (step === "security-add") {
+    return (
+      <QuickAddStep
+        key="security-add"
+        title="Add your security and access systems"
+        subtitle="Security cameras, video doorbells, motion detectors, intrusion alarms, smart locks, security lighting — add as many as you have, one at a time."
+        categories={SECURITY_CATEGORIES}
+        doneLabel="Done with security"
+        onDone={() => setStep("fire-safety-ask")}
+        onBack={() => setStep("security-ask")}
+      />
+    );
+  }
+
+  if (step === "fire-safety-ask") {
+    return (
+      <YesNoPrompt
+        title="Add fire and life safety systems?"
+        question="Would you like to add smoke, CO and gas alarms, a fire extinguisher, a fire alarm system, radon mitigation, or emergency supplies?"
+        onBack={() => setStep("security-ask")}
+        onYes={() => setStep("fire-safety-add")}
         onNo={goToSystemsOverview}
       />
     );
   }
 
-  if (step === "appliances-checklist") {
+  if (step === "fire-safety-add") {
     return (
-      <ApplianceChecklistStep
-        savedSelection={applianceSelection}
-        onSelectionChange={setApplianceSelection}
-        onBack={() => setStep("appliances-ask")}
+      <QuickAddStep
+        key="fire-safety-add"
+        title="Add your fire and life safety systems"
+        subtitle="Smoke, CO and gas alarms, fire extinguishers, a fire alarm system, radon mitigation, emergency supplies — add as many as you have, one at a time."
+        categories={FIRE_SAFETY_CATEGORIES}
+        doneLabel="Done with fire safety"
         onDone={goToSystemsOverview}
+        onBack={() => setStep("fire-safety-ask")}
       />
     );
   }
@@ -2617,7 +2688,7 @@ function OnboardingFlow({ onStepChange }) {
         systems={systems}
         onSelect={openSystemDetails}
         onFinish={finishOnboarding}
-        onBack={() => setStep("appliances-ask")}
+        onBack={() => setStep("fire-safety-ask")}
       />
     );
   }
@@ -2633,7 +2704,7 @@ function OnboardingFlow({ onStepChange }) {
           systems={systems}
           onSelect={openSystemDetails}
           onFinish={finishOnboarding}
-          onBack={() => setStep("appliances-ask")}
+          onBack={() => setStep("fire-safety-ask")}
         />
       );
     }
