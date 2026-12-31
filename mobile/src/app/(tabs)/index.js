@@ -18,8 +18,16 @@ export default function Home() {
       tasks={data.tasks}
       profile={data.profile}
       onOpenAccount={() => router.push("/account")}
-      onOpenAssistant={(prefill) =>
-        router.push({ pathname: "/ask", params: { name: data.profile?.name || "", ...(prefill ? { prefill } : {}) } })
+      onOpenAssistant={({ prefill, autoSend, startNew } = {}) =>
+        router.push({
+          pathname: "/ask",
+          params: {
+            name: data.profile?.name || "",
+            ...(prefill ? { prefill } : {}),
+            ...(autoSend ? { autoSend: "1" } : {}),
+            ...(startNew ? { startNew: "1" } : {}),
+          },
+        })
       }
       onNavigate={(path) => router.push(path)}
       onCompleteTask={(t) => router.push(`/tasks/${t.id}/complete`)}
