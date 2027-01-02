@@ -48,6 +48,7 @@ import ItemFields, { initWarrantyRow } from "../components/ItemFields.js";
 import PhotoPicker from "../components/PhotoPicker.js";
 import MultiPhotoPicker from "../components/MultiPhotoPicker.js";
 import SkipButton from "../components/SkipButton.js";
+import RoomScanOnboardingStep from "../components/RoomScanOnboardingStep.js";
 import HvacGuideIllustration from "../components/HvacGuideIllustrations.js";
 import WaterHeaterGuideIllustration from "../components/WaterHeaterGuideIllustrations.js";
 import GeneratorGuideIllustration from "../components/GeneratorGuideIllustrations.js";
@@ -295,63 +296,99 @@ function systemHasDetails(s) {
 // any order and stop whenever they're satisfied.
 function SystemsOverviewStep({ systems, onSelect, onFinish, onBack }) {
   const insets = useSafeAreaInsets();
+  const { deleteSystem } = useAppData();
+  // The system a delete was just requested for — holds the confirm dialog
+  // open until the user picks Delete or Cancel, so a stray tap on the X
+  // can't remove something by accident.
+  const [pendingDelete, setPendingDelete] = useState(null);
+
+  async function confirmDelete() {
+    const sys = pendingDelete;
+    setPendingDelete(null);
+    if (sys) await deleteSystem(sys.id);
+  }
+
   return (
-    <ScrollView
-      className="flex-1 bg-[#F5F8F0] px-4"
-      contentContainerStyle={{ paddingTop: insets.top + 20, paddingBottom: insets.bottom + 24 }}
-      showsVerticalScrollIndicator={false}
-    >
-      <BackButton onPress={onBack} className="mb-3" />
+    <>
+      <ScrollView
+        className="flex-1 bg-[#F5F8F0] px-4"
+        contentContainerStyle={{ paddingTop: insets.top + 20, paddingBottom: insets.bottom + 24 }}
+        showsVerticalScrollIndicator={false}
+      >
+        <BackButton onPress={onBack} className="mb-3" />
 
-      <Text className="text-[17px] font-semibold text-stone-900 mb-1">Your systems</Text>
-      <Text className="text-[12.5px] text-stone-500 mb-4">
-        Tap a completed system to review it, or a not-started one to fill it in. Finish whenever you&apos;re ready — you can always add more later.
-      </Text>
+        <Text className="text-[17px] font-semibold text-stone-900 mb-1">Your systems</Text>
+        <Text className="text-[12.5px] text-stone-500 mb-4">
+          Tap a completed system to review it, or a not-started one to fill it in. Finish whenever you&apos;re ready — you can always add more later.
+        </Text>
 
-      {systems.length === 0 ? (
-        <View className="rounded-xl bg-white p-4 mb-6" style={fieldStyle}>
-          <Text className="text-[13px] text-stone-500">You haven&apos;t added any systems yet.</Text>
-        </View>
-      ) : (
-        <View className="rounded-xl bg-white px-3 mb-6" style={fieldStyle}>
-          {systems.map((sys, i) => {
-            const meta = CATEGORY_META[sys.category];
-            const Icon = systemIcon(sys);
-            const done = systemHasDetails(sys);
-            return (
-              <Pressable
-                key={sys.id}
-                onPress={() => onSelect(sys)}
-                className="flex-row items-center justify-between py-2.5 active:opacity-60"
-                style={{ borderBottomWidth: i < systems.length - 1 ? 1 : 0, borderBottomColor: "#E7EEDB" }}
-              >
-                <View className="flex-row items-center gap-2 flex-1">
-                  <Icon size={16} color="#5F5B50" />
-                  <Text className="text-[13.5px] text-stone-800 flex-1" numberOfLines={1}>
-                    {sys.brand ? sys.brand : meta.label}
-                  </Text>
-                </View>
-                <View className="flex-row items-center gap-2">
-                  <View className="px-2 py-0.5 rounded-full" style={{ backgroundColor: done ? STATUS_BG.green : "#F2F0EA" }}>
-                    <Text className="text-[10.5px] font-semibold" style={{ color: done ? STATUS_COLOR.green : "#9C9890" }}>
-                      {done ? "Completed" : "Not started"}
+        {systems.length === 0 ? (
+          <View className="rounded-xl bg-white p-4 mb-6" style={fieldStyle}>
+            <Text className="text-[13px] text-stone-500">You haven&apos;t added any systems yet.</Text>
+          </View>
+        ) : (
+          <View className="rounded-xl bg-white px-3 mb-6" style={fieldStyle}>
+            {systems.map((sys, i) => {
+              const meta = CATEGORY_META[sys.category];
+              const Icon = systemIcon(sys);
+              const done = systemHasDetails(sys);
+              return (
+                <View
+                  key={sys.id}
+                  className="flex-row items-center justify-between py-2.5"
+                  style={{ borderBottomWidth: i < systems.length - 1 ? 1 : 0, borderBottomColor: "#E7EEDB" }}
+                >
+                  <Pressable onPress={() => onSelect(sys)} className="flex-row items-center gap-2 flex-1 active:opacity-60">
+                    <Icon size={16} color="#5F5B50" />
+                    <Text className="text-[13.5px] text-stone-800 flex-1" numberOfLines={1}>
+                      {sys.brand ? sys.brand : meta.label}
                     </Text>
-                  </View>
-                  <View className="flex-row items-center gap-0.5">
+                  </Pressable>
+                  <Pressable onPress={() => onSelect(sys)} className="flex-row items-center gap-2 active:opacity-60">
+                    <View className="px-2 py-0.5 rounded-full" style={{ backgroundColor: done ? STATUS_BG.green : "#F2F0EA" }}>
+                      <Text className="text-[10.5px] font-semibold" style={{ color: done ? STATUS_COLOR.green : "#9C9890" }}>
+                        {done ? "Completed" : "Not started"}
+                      </Text>
+                    </View>
                     <Text className="text-[11.5px] font-semibold" style={{ color: PRIMARY }}>{done ? "Edit" : "Start"}</Text>
                     <ChevronRight size={14} color={PRIMARY} />
-                  </View>
+                  </Pressable>
+                  <Pressable onPress={() => setPendingDelete(sys)} hitSlop={8} className="active:opacity-60 ml-2">
+                    <X size={16} color="#B8B4A8" />
+                  </Pressable>
                 </View>
-              </Pressable>
-            );
-          })}
+              );
+            })}
+          </View>
+        )}
+
+        <Pressable onPress={onFinish} className="w-full py-2.5 rounded-lg items-center active:opacity-60" style={{ backgroundColor: PRIMARY }}>
+          <Text className="text-[13.5px] font-semibold text-white">Finish setup</Text>
+        </Pressable>
+      </ScrollView>
+
+      {pendingDelete && (
+        <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} className="items-center justify-center px-6">
+          <Pressable
+            className="active:opacity-60"
+            onPress={() => setPendingDelete(null)}
+            style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.45)" }}
+          />
+          <View className="w-full rounded-xl bg-white p-4" style={fieldStyle}>
+            <Text className="text-[15px] font-semibold text-stone-900 mb-1.5">
+              Delete {pendingDelete.brand || CATEGORY_META[pendingDelete.category].label}?
+            </Text>
+            <Text className="text-[12.5px] text-stone-500 mb-4">This can&apos;t be undone.</Text>
+            <Pressable onPress={confirmDelete} className="w-full py-2.5 rounded-lg items-center mb-2 active:opacity-60" style={{ backgroundColor: STATUS_COLOR.red }}>
+              <Text className="text-[13.5px] font-semibold text-white">Delete</Text>
+            </Pressable>
+            <Pressable onPress={() => setPendingDelete(null)} className="w-full py-2.5 rounded-lg items-center active:opacity-60" style={fieldStyle}>
+              <Text className="text-[13.5px] font-semibold text-stone-700">Cancel</Text>
+            </Pressable>
+          </View>
         </View>
       )}
-
-      <Pressable onPress={onFinish} className="w-full py-2.5 rounded-lg items-center active:opacity-60" style={{ backgroundColor: PRIMARY }}>
-        <Text className="text-[13.5px] font-semibold text-white">Finish setup</Text>
-      </Pressable>
-    </ScrollView>
+    </>
   );
 }
 
@@ -437,6 +474,16 @@ function SystemDetailsStep({ system, onDone }) {
   // photo or choosing Skip can put back exactly what the scan changed.
   const beforeLabelScan = useRef(null);
   const beforeDocsScan = useRef(null);
+  // The photo already resolved for this system as of when this step was
+  // entered (read once, at mount) — set again whenever the user moves past
+  // the photo step with the current photo unchanged (a successful scan, or
+  // an explicit "Continue without auto-fill"). Revisiting with this exact
+  // same photo then skips scanning regardless of whether sysModel ended up
+  // filled — unlike sysModel/sysBrand, this can't be fooled by a scan that
+  // found a serial number but no model, or a label with genuinely nothing
+  // to read, which would otherwise look "not yet resolved" forever and
+  // re-scan (and re-bill) the same photo every time this system is reopened.
+  const resolvedPhotoUrlRef = useRef(system.photoUrl || "");
 
   const meta = CATEGORY_META[system.category];
   // The details this type of system asks for (a roof or a fence has no model number).
@@ -571,24 +618,35 @@ function SystemDetailsStep({ system, onDone }) {
   // (and re-billing the API) when revisiting an already-filled-in system via
   // the list. A guided walkthrough's generic placeholder (e.g. "Gas furnace")
   // doesn't count as "real" here, so scanning still runs the first time a
-  // label photo is added for it — same for the appliance checklist, which
-  // writes the appliance's own name (e.g. "Refrigerator") into `brand` as a
-  // placeholder, not an actual manufacturer brand.
-  const isGenericApplianceLabel = system.category === "appliance" && APPLIANCE_NAMES.includes(sysBrand.replace(/ \d+$/, ""));
-  const hasRealBrand = sysBrand && !GENERIC_UNIT_LABELS.has(sysBrand) && !isGenericApplianceLabel;
+  // label photo is added for it.
+  // For an appliance, `brand` only ever holds what KIND of appliance it is
+  // (e.g. "Refrigerator", "TV 2" - set once by the checklist or the
+  // room-photo step), never an actual manufacturer brand: runScan below
+  // deliberately never writes a scanned brand into it. So brand's content
+  // can never be "real" in the sense this check means, and must never gate
+  // scanning for appliances - checking it against a fixed list of known
+  // kind-names (as this used to) broke the moment a kind-name outside that
+  // list showed up (e.g. room-scan's "Refrigerator", which the list only
+  // has as "Standalone Fridge") and silently blocked scanning forever.
+  const hasRealBrand = system.category !== "appliance" && sysBrand && !GENERIC_UNIT_LABELS.has(sysBrand);
   const labelReadWanted = !!photoUrl && !isStructure && !hasRealBrand && !sysModel && !aiFill.exhausted;
 
   // Reads the label (when there's one worth reading) and moves on - unless the
   // read failed, in which case this stays on the photo step with the error
   // showing. `skipRead` is "Continue without auto-fill" after such a failure.
   async function handlePhotoContinue({ skipRead = false } = {}) {
-    if (!skipRead && labelReadWanted) {
+    // Refs are only read in handlers, never during render (see resolvedPhotoUrlRef above).
+    const alreadyResolved = photoUrl === resolvedPhotoUrlRef.current;
+    if (!skipRead && labelReadWanted && !alreadyResolved) {
       const ok = await runScan();
       if (!ok) {
         setLabelReadFailed(true);
         return;
       }
     }
+    // This photo (successfully scanned, already resolved, or explicitly
+    // skipped) won't be auto-scanned again unless it changes.
+    resolvedPhotoUrlRef.current = photoUrl;
     setSubStep("receipt");
   }
 
@@ -599,6 +657,7 @@ function SystemDetailsStep({ system, onDone }) {
     setPhotoUrl("");
     setScanError("");
     setLabelReadFailed(false);
+    resolvedPhotoUrlRef.current = "";
     setSubStep("receipt");
   }
 
@@ -2111,6 +2170,7 @@ const PROGRESS_STEPS = [
   ["review"],
   ["hvac"],
   ["water-heater"],
+  ["room-scan"],
   ["garage"],
   ["structure-ask", "structure-add"],
   ["plumbing-fixtures-ask", "plumbing-fixtures-add"],
@@ -2488,6 +2548,17 @@ function OnboardingFlow({ onStepChange }) {
       <WaterHeaterOnboardingStep
         hasExisting={hasExistingWaterHeater}
         onBack={() => setStep("hvac")}
+        onDone={() => setStep("room-scan")}
+      />
+    );
+  }
+
+  if (step === "room-scan") {
+    return (
+      <RoomScanOnboardingStep
+        bedrooms={bedrooms}
+        extraDetails={extraDetails}
+        onBack={() => setStep("water-heater")}
         onDone={() => setStep("garage")}
       />
     );
@@ -2496,7 +2567,7 @@ function OnboardingFlow({ onStepChange }) {
   if (step === "garage") {
     return (
       <GarageOnboardingStep
-        onBack={() => setStep("water-heater")}
+        onBack={() => setStep("room-scan")}
         onDone={() => setStep("structure-ask")}
       />
     );
@@ -2529,10 +2600,18 @@ function OnboardingFlow({ onStepChange }) {
   }
 
   if (step === "plumbing-fixtures-ask") {
+    // The room-photo step may have already added some of these (a toilet,
+    // sink/faucet, or shower/bathtub it spotted) — say so instead of asking
+    // as if starting from nothing.
+    const hasIdentifiedPlumbing = systems.some((s) => ONBOARDING_FIXTURE_CATEGORIES.includes(s.category));
     return (
       <YesNoPrompt
         title="Add plumbing systems?"
-        question="Would you like to add your water supply, toilets, sinks and faucets, showers and tubs, or pumps?"
+        question={
+          hasIdentifiedPlumbing
+            ? "Would you like to add to your identified plumbing systems — water supply, toilets, sinks and faucets, showers and tubs, or pumps?"
+            : "Would you like to add your water supply, toilets, sinks and faucets, showers and tubs, or pumps?"
+        }
         onBack={() => setStep("structure-ask")}
         onYes={() => setStep("plumbing-fixtures-add")}
         onNo={() => setStep("appliances-ask")}
@@ -2555,10 +2634,13 @@ function OnboardingFlow({ onStepChange }) {
   }
 
   if (step === "appliances-ask") {
+    // Same idea as plumbing-fixtures-ask above — the room-photo step may
+    // have already added some appliances it spotted.
+    const hasIdentifiedAppliances = systems.some((s) => s.category === "appliance");
     return (
       <YesNoPrompt
         title="Add appliances?"
-        question="Would you like to add your appliances?"
+        question={hasIdentifiedAppliances ? "Would you like to add to your identified appliances?" : "Would you like to add your appliances?"}
         onBack={() => setStep("plumbing-fixtures-ask")}
         onYes={() => setStep("appliances-checklist")}
         onNo={() => setStep("electrical-ask")}
@@ -2657,10 +2739,17 @@ function OnboardingFlow({ onStepChange }) {
   }
 
   if (step === "fire-safety-ask") {
+    // Same idea again — the room-photo step may have already added a smoke
+    // alarm it spotted.
+    const hasIdentifiedFireSafety = systems.some((s) => FIRE_SAFETY_CATEGORIES.includes(s.category));
     return (
       <YesNoPrompt
         title="Add fire and life safety systems?"
-        question="Would you like to add smoke, CO and gas alarms, a fire extinguisher, a fire alarm system, radon mitigation, or emergency supplies?"
+        question={
+          hasIdentifiedFireSafety
+            ? "Would you like to add to your identified fire and life safety systems — smoke, CO and gas alarms, a fire extinguisher, a fire alarm system, radon mitigation, or emergency supplies?"
+            : "Would you like to add smoke, CO and gas alarms, a fire extinguisher, a fire alarm system, radon mitigation, or emergency supplies?"
+        }
         onBack={() => setStep("security-ask")}
         onYes={() => setStep("fire-safety-add")}
         onNo={goToSystemsOverview}
