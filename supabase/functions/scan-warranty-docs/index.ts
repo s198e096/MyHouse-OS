@@ -1,21 +1,27 @@
 // Reads photo(s) of a receipt and/or warranty certificate — each can be
 // multiple pages — and extracts the purchase date and every distinct
 // warranty coverage stated (e.g. "Parts" vs. "Labor" vs. "Compressor" on an
-// HVAC warranty card) using Claude's vision API. If no warranty info is
-// found on either document at all, falls back to a best-effort web search
-// for the manufacturer's typical warranty period — returned as a single
-// warranty entry flagged `estimated: true`, since it's a guess from the
-// internet rather than something the user's own documents actually say.
-// Deploy via the Supabase dashboard (Edge Functions -> Deploy a new
-// function) or `supabase functions deploy scan-warranty-docs`.
-// Requires the ANTHROPIC_API_KEY secret to be set on the project (same one
-// scan-system-label uses).
+// HVAC warranty card) using the OpenAI platform API's vision support. If no
+// warranty info is found on either document at all, falls back to a
+// best-effort web search for the manufacturer's typical warranty period —
+// returned as a single warranty entry flagged `estimated: true`, since it's
+// a guess from the internet rather than something the user's own documents
+// actually say. Deploy via the Supabase dashboard (Edge Functions -> Deploy
+// a new function) or `supabase functions deploy scan-warranty-docs`.
+// Requires the OPENAI_API_KEY secret to be set on the project (same one
+// ask-assistant and scan-system-label use).
 //
 // "Enforce JWT Verification" must be turned OFF for this function, for the
 // same CORS-preflight reason documented in scan-system-label/index.ts.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { loadOwnPhoto, type LoadedPhoto, ownPhotoPath } from "../_shared/own-photo.ts";
+import { ownPhotoPath } from "../_shared/own-photo.ts";
+
+// The model ask-assistant's llm.ts uses for every request. Duplicated here
+// (rather than imported across function folders) the same way this app
+// already duplicates tool/category lists between independently deployed
+// functions - keep it in sync with MODEL there.
+const MODEL = "gpt-6.1-terra";
 
 // Receipt and warranty pages read together in one scan. A request with more is
 // refused rather than cut short, so no page is silently ignored.
@@ -26,35 +32,32 @@ const CORS_HEADERS = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-function bytesToBase64(bytes: Uint8Array): string {
-  let binary = "";
-  const chunkSize = 0x8000;
-  for (let i = 0; i < bytes.length; i += chunkSize) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
-  }
-  return btoa(binary);
-}
-
-async function callClaude(anthropicKey: string, body: Record<string, unknown>) {
-  const resp = await fetch("https://api.anthropic.com/v1/messages", {
+async function callResponses(openaiKey: string, body: Record<string, unknown>) {
+  const resp = await fetch("https://api.openai.com/v1/responses", {
     method: "POST",
-    headers: {
-      "content-type": "application/json",
-      "x-api-key": anthropicKey,
-      "anthropic-version": "2023-06-01",
-    },
+    headers: { "content-type": "application/json", authorization: `Bearer ${openaiKey}` },
     body: JSON.stringify(body),
   });
-  if (!resp.ok) throw new Error(`Anthropic API error: ${await resp.text()}`);
+  if (!resp.ok) throw new Error(`OpenAI API error: ${await resp.text()}`);
   return resp.json();
 }
 
-function extractText(data: { content?: { type: string; text?: string }[] }) {
-  return (data.content || [])
-    .filter((c) => c.type === "text" && typeof c.text === "string")
-    .map((c) => c.text)
-    .join(" ")
-    .trim();
+// The visible text of a Responses API result - every output_text part of
+// every message item (same extraction ask-assistant/llm.ts does; a
+// web_search_call item, if any, is a different item type and is skipped).
+// deno-lint-ignore no-explicit-any
+function outputText(data: any): string {
+  // deno-lint-ignore no-explicit-any
+  return (data.output || [])
+    // deno-lint-ignore no-explicit-any
+    .filter((item: any) => item.type === "message")
+    // deno-lint-ignore no-explicit-any
+    .flatMap((item: any) => item.content || [])
+    // deno-lint-ignore no-explicit-any
+    .filter((part: any) => part.type === "output_text")
+    // deno-lint-ignore no-explicit-any
+    .map((part: any) => part.text)
+    .join("");
 }
 
 function parseJsonObject(text: string): Record<string, unknown> {
@@ -65,10 +68,6 @@ function parseJsonObject(text: string): Record<string, unknown> {
     if (!match) throw new Error("Could not parse AI response");
     return JSON.parse(match[0]);
   }
-}
-
-function toImageBlock({ bytes, mediaType }: LoadedPhoto) {
-  return { type: "image", source: { type: "base64", media_type: mediaType, data: bytesToBase64(bytes) } };
 }
 
 // Simple UTC month-add — the dates involved are calendar dates (no time
@@ -84,7 +83,7 @@ function addMonths(dateStr: string, months: number): string | null {
 // for this brand/model. Returns null (never throws) on any failure, since
 // this is a fallback on top of the core document scan, not a hard
 // requirement.
-async function estimateWarrantyMonths(anthropicKey: string, brand: string, model: string, category: string | null) {
+async function estimateWarrantyMonths(openaiKey: string, brand: string, model: string, category: string | null) {
   try {
     const prompt = `Search the web for the manufacturer's standard/typical warranty period for this exact product:
 Brand: ${brand}
@@ -94,14 +93,15 @@ Category: ${category || "unknown"}
 Reply with ONLY a JSON object, no other text: {"warrantyDurationMonths": number or null}
 If multiple warranty tiers exist (e.g. parts vs. labor), use the longest one commonly advertised. Use null if you cannot find a specific, confident answer for this exact brand and model — do not guess.`;
 
-    const searchData = await callClaude(anthropicKey, {
-      model: "claude-sonnet-5",
-      max_tokens: 300,
-      tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 3 }],
-      messages: [{ role: "user", content: prompt }],
+    const searchData = await callResponses(openaiKey, {
+      model: MODEL,
+      max_output_tokens: 300,
+      tools: [{ type: "web_search" }],
+      max_tool_calls: 3,
+      input: prompt,
     });
 
-    const parsed = parseJsonObject(extractText(searchData));
+    const parsed = parseJsonObject(outputText(searchData));
     const months = Number(parsed.warrantyDurationMonths);
     return Number.isFinite(months) && months > 0 ? Math.round(months) : null;
   } catch {
@@ -155,19 +155,20 @@ Deno.serve(async (req) => {
         headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
       });
     }
-    // Only photos this user uploaded themselves; the URLs are never fetched.
-    const photoPaths = [...receiptUrls, ...warrantyUrls]
-      .map((u) => ownPhotoPath(u, user.id))
-      .filter((p): p is string => p !== null);
-    if (photoPaths.length !== receiptUrls.length + warrantyUrls.length) {
+    // Only photos this user uploaded themselves are handed to OpenAI - this
+    // only checks that each URL points into the caller's own folder of the
+    // photos bucket (same check ask-assistant does for attached photos);
+    // OpenAI fetches the URLs itself, this function never does.
+    const allUrls = [...receiptUrls, ...warrantyUrls];
+    if (allUrls.some((u) => ownPhotoPath(u, user.id) === null)) {
       return new Response(JSON.stringify({ error: "Invalid photo" }), {
         status: 400,
         headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
       });
     }
 
-    const anthropicKey = Deno.env.get("ANTHROPIC_API_KEY");
-    if (!anthropicKey) throw new Error("ANTHROPIC_API_KEY is not configured");
+    const openaiKey = Deno.env.get("OPENAI_API_KEY");
+    if (!openaiKey) throw new Error("OPENAI_API_KEY is not configured");
 
     admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const { data: claim, error: claimError } = await admin.rpc("claim_ai_use", { p_user_id: user.id, p_kind: "fill" });
@@ -185,9 +186,6 @@ Deno.serve(async (req) => {
       );
     }
     claimId = claim.claimId ?? null;
-
-    const images = [];
-    for (const path of photoPaths) images.push(toImageBlock(await loadOwnPhoto(supabaseAuthed, path)));
 
     const pageWord = (n: number) => (n === 1 ? "page" : "pages");
     const docsDescription =
@@ -210,15 +208,23 @@ Rules:
 - Each entry's "startDate": the date that coverage begins, as YYYY-MM-DD, only if stated and different from the purchase date. Null otherwise.
 - Do not guess or invent values — omit a field (use null) rather than estimate anything not clearly legible.`;
 
-    const aiData = await callClaude(anthropicKey, {
-      model: "claude-sonnet-5",
-      max_tokens: 600,
-      messages: [{ role: "user", content: [...images, { type: "text", text: prompt }] }],
+    const aiData = await callResponses(openaiKey, {
+      model: MODEL,
+      max_output_tokens: 600,
+      input: [
+        {
+          role: "user",
+          content: [
+            { type: "input_text", text: prompt },
+            ...allUrls.map((url) => ({ type: "input_image", image_url: url })),
+          ],
+        },
+      ],
     });
 
-    const textBlock = (aiData.content || []).find((c: { type: string }) => c.type === "text");
-    if (!textBlock) throw new Error("No response from AI");
-    const parsed = parseJsonObject(textBlock.text);
+    const text = outputText(aiData);
+    if (!text) throw new Error("No response from AI");
+    const parsed = parseJsonObject(text);
 
     const purchaseDate = typeof parsed.purchaseDate === "string" ? parsed.purchaseDate : null;
     const purchasePriceNum = Number(parsed.purchasePrice);
@@ -244,11 +250,11 @@ Rules:
     // know what it is. Always flagged `estimated: true` so callers never
     // mistake a guess for something the documents actually said.
     if (warranties.length === 0 && brand && model) {
-      const months = await estimateWarrantyMonths(anthropicKey, brand, model, category || null);
+      const months = await estimateWarrantyMonths(openaiKey, brand, model, category || null);
       const base = purchaseDate || givenPurchaseDate || null;
       const estimatedExpiration = months && base ? addMonths(base, months) : null;
       if (estimatedExpiration) {
-        warranties.push({ type: "Estimated", expirationDate: estimatedExpiration, durationMonths: months, estimated: true });
+        warranties.push({ type: "Estimated", expirationDate: estimatedExpiration, durationMonths: months ?? undefined, estimated: true });
       }
     }
 

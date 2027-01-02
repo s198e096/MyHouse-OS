@@ -410,6 +410,22 @@ export async function scanWarrantyDocs({ receiptPhotoUrls, warrantyPhotoUrls, br
   return data;
 }
 
+// Scans one room's photo(s) (onboarding's room-by-room walkthrough) for
+// candidate systems/appliances within that room's fixed category whitelist
+// (enforced server-side by roomType, e.g. "living_room", "kitchen",
+// "bedroom", "bathroom", "backyard"). `photos` is a single URL or an array of
+// a few angles of the same room — read together as one scan, so the same
+// item seen twice isn't reported twice.
+// Returns { candidates: [{ category, name, confidence }] }.
+export async function scanRoomPhoto(photos, roomType) {
+  const photoUrls = (Array.isArray(photos) ? photos : [photos]).filter(Boolean);
+  const { data, error } = await supabase.functions.invoke("scan-room-photo", {
+    body: { photoUrl: photoUrls[0], photoUrls, roomType },
+  });
+  if (error) throw await describeFunctionError(error);
+  return data;
+}
+
 export async function fetchPropertyDetails(address) {
   const { data, error } = await supabase.functions.invoke("property-lookup", {
     body: { address },

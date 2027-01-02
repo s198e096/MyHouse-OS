@@ -1,15 +1,16 @@
 // Reads one or more photos (up to MAX_PHOTOS) of a home system's nameplate/label
 // as a single scan - the model number and the serial number are often on
 // different parts of the unit - and extracts brand, model,
-// serial number, manufacture date and category using Claude's vision API,
-// then makes a best-effort attempt to find the official PDF manual for that
-// brand/model via Claude's web search tool and store a copy of it in this
-// user's Storage folder. If no PDF can be downloaded, it falls back to a link
-// to the manual's page on ManualsLib (link only — nothing is copied from that
-// site; see findManualsLibLink). Deploy via the
+// serial number, manufacture date and category using the OpenAI platform
+// API's vision support, then makes a best-effort attempt to find the
+// official PDF manual for that brand/model via a web search and store a copy
+// of it in this user's Storage folder. If no PDF can be downloaded, it falls
+// back to a link to the manual's page on ManualsLib (link only — nothing is
+// copied from that site; see findManualsLibLink). Deploy via the
 // Supabase dashboard (Edge Functions -> Deploy a new function) or
 // `supabase functions deploy scan-system-label`.
-// Requires the ANTHROPIC_API_KEY secret to be set on the project.
+// Requires the OPENAI_API_KEY secret to be set on the project (same one
+// ask-assistant uses).
 //
 // "Enforce JWT Verification" must be turned OFF for this function, since
 // Supabase's gateway checks the JWT on the CORS preflight (OPTIONS) request
@@ -19,8 +20,14 @@
 // SUPABASE_ANON_KEY that Supabase automatically injects into every function.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { loadOwnPhoto, ownPhotoPath } from "../_shared/own-photo.ts";
+import { ownPhotoPath } from "../_shared/own-photo.ts";
 import { downloadPublicPdf } from "../_shared/safe-download.ts";
+
+// The model ask-assistant's llm.ts uses for every request. Duplicated here
+// (rather than imported across function folders) the same way this app
+// already duplicates tool/category lists between independently deployed
+// functions - keep it in sync with MODEL there.
+const MODEL = "gpt-6.1-terra";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -58,44 +65,50 @@ function normalizeManufactureDate(value: unknown): string | null {
   return trimmed;
 }
 
-function bytesToBase64(bytes: Uint8Array): string {
-  let binary = "";
-  const chunkSize = 0x8000;
-  for (let i = 0; i < bytes.length; i += chunkSize) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
-  }
-  return btoa(binary);
-}
-
-async function callClaude(anthropicKey: string, body: Record<string, unknown>) {
-  const resp = await fetch("https://api.anthropic.com/v1/messages", {
+async function callResponses(openaiKey: string, body: Record<string, unknown>) {
+  const resp = await fetch("https://api.openai.com/v1/responses", {
     method: "POST",
-    headers: {
-      "content-type": "application/json",
-      "x-api-key": anthropicKey,
-      "anthropic-version": "2023-06-01",
-    },
+    headers: { "content-type": "application/json", authorization: `Bearer ${openaiKey}` },
     body: JSON.stringify(body),
   });
-  if (!resp.ok) throw new Error(`Anthropic API error: ${await resp.text()}`);
+  if (!resp.ok) throw new Error(`OpenAI API error: ${await resp.text()}`);
   return resp.json();
 }
 
-function extractText(data: { content?: { type: string; text?: string }[] }) {
-  return (data.content || [])
-    .filter((c) => c.type === "text" && typeof c.text === "string")
-    .map((c) => c.text)
-    .join(" ")
-    .trim();
+// Logs one call's token usage, labeled by which step it was - lets the
+// function logs show a per-step cost breakdown (the main label read vs.
+// each web search) instead of only the total for the whole request.
+// deno-lint-ignore no-explicit-any
+function logUsage(step: string, data: any) {
+  console.log(`scan-system-label usage [${step}]:`, JSON.stringify(data.usage));
 }
 
-// Best-effort: finds the official PDF manual for a brand/model via Claude's
-// web search tool, downloads it, and stores a copy in this user's Storage
-// folder. Returns null (never throws) if anything along the way fails, since
+// The visible text of a Responses API result - every output_text part of
+// every message item (same extraction ask-assistant/llm.ts does; a
+// web_search_call item, if any, is a different item type and is skipped).
+// deno-lint-ignore no-explicit-any
+function outputText(data: any): string {
+  // deno-lint-ignore no-explicit-any
+  return (data.output || [])
+    // deno-lint-ignore no-explicit-any
+    .filter((item: any) => item.type === "message")
+    // deno-lint-ignore no-explicit-any
+    .flatMap((item: any) => item.content || [])
+    // deno-lint-ignore no-explicit-any
+    .filter((part: any) => part.type === "output_text")
+    // deno-lint-ignore no-explicit-any
+    .map((part: any) => part.text)
+    .join("");
+}
+
+// Best-effort: finds the official PDF manual for a brand/model via a web
+// search, downloads it, and stores a copy in this user's Storage folder.
+// Returns null (never throws) if anything along the way fails, since
 // this is a nice-to-have on top of the core label scan.
 async function findAndStoreManual(
-  anthropicKey: string,
-  supabaseAuthed: ReturnType<typeof createClient>,
+  openaiKey: string,
+  // deno-lint-ignore no-explicit-any
+  supabaseAuthed: any,
   userId: string,
   brand: string,
   model: string,
@@ -109,14 +122,16 @@ Category: ${category || "unknown"}
 
 Search the web for it. Reply with ONLY the direct URL to a PDF file of the manual if you find one you are confident matches this exact brand and model. If you cannot find a direct PDF URL you are confident about, reply with exactly: NONE`;
 
-    const searchData = await callClaude(anthropicKey, {
-      model: "claude-sonnet-5",
-      max_tokens: 1024,
-      tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 3 }],
-      messages: [{ role: "user", content: searchPrompt }],
+    const searchData = await callResponses(openaiKey, {
+      model: MODEL,
+      max_output_tokens: 1024,
+      tools: [{ type: "web_search" }],
+      max_tool_calls: 3,
+      input: searchPrompt,
     });
+    logUsage("manual-search", searchData);
 
-    const answer = extractText(searchData);
+    const answer = outputText(searchData);
     const urlMatch = answer.match(/https?:\/\/\S+\.pdf/i);
     if (!urlMatch) return null;
     const sourceUrl = urlMatch[0].replace(/[)\].,]+$/, "");
@@ -144,9 +159,9 @@ function extractManualsLibPage(text: string): string | null {
   return m ? `https://www.manualslib.com/manual/${m[1]}/${m[2]}.html` : null;
 }
 
-// Fallback for when no official PDF could be downloaded: asks Claude's web
-// search tool (limited to manualslib.com) for the manual's page there and
-// returns just that page's URL.
+// Fallback for when no official PDF could be downloaded: web-searches
+// (restricted to manualslib.com) for the manual's page there and returns
+// just that page's URL.
 //
 // Deliberately LINK-ONLY: this never fetches ManualsLib itself or stores a
 // copy of anything from it. ManualsLib's robots.txt disallows automated
@@ -154,7 +169,7 @@ function extractManualsLibPage(text: string): string | null {
 // its content, so the user opens the page and downloads it themselves.
 // Returns null (never throws) if anything fails — it's a nice-to-have.
 async function findManualsLibLink(
-  anthropicKey: string,
+  openaiKey: string,
   brand: string,
   model: string,
   category: string | null
@@ -167,14 +182,16 @@ Category: ${category || "unknown"}
 
 Search manualslib.com. Reply with ONLY the URL of one specific manual page, which looks like https://www.manualslib.com/manual/<number>/<Name>.html. Pick the page for this exact model. If ManualsLib has no page for this exact model but has one for the same model that differs only by a trailing color, finish or revision code (for example MMV1174FZ vs MMV1174DS), pick that one. Do not return brand, product-line or category listing pages. If nothing matches this brand and model family, reply with exactly: NONE`;
 
-    const searchData = await callClaude(anthropicKey, {
-      model: "claude-sonnet-5",
-      max_tokens: 1024,
-      tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 2, allowed_domains: ["manualslib.com"] }],
-      messages: [{ role: "user", content: searchPrompt }],
+    const searchData = await callResponses(openaiKey, {
+      model: MODEL,
+      max_output_tokens: 1024,
+      tools: [{ type: "web_search", filters: { allowed_domains: ["manualslib.com"] } }],
+      max_tool_calls: 2,
+      input: searchPrompt,
     });
+    logUsage("manualslib-search", searchData);
 
-    return extractManualsLibPage(extractText(searchData));
+    return extractManualsLibPage(outputText(searchData));
   } catch {
     return null;
   }
@@ -223,17 +240,19 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Only photos this user uploaded themselves; the URLs are never fetched.
-    const photoPaths = photoUrls.map((u) => ownPhotoPath(u, user.id)).filter((p): p is string => p !== null);
-    if (photoPaths.length !== photoUrls.length) {
+    // Only photos this user uploaded themselves are handed to OpenAI - this
+    // only checks that each URL points into the caller's own folder of the
+    // photos bucket (same check ask-assistant does for attached photos);
+    // OpenAI fetches the URLs itself, this function never does.
+    if (photoUrls.some((u) => ownPhotoPath(u, user.id) === null)) {
       return new Response(JSON.stringify({ error: "Invalid photo" }), {
         status: 400,
         headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
       });
     }
 
-    const anthropicKey = Deno.env.get("ANTHROPIC_API_KEY");
-    if (!anthropicKey) throw new Error("ANTHROPIC_API_KEY is not configured");
+    const openaiKey = Deno.env.get("OPENAI_API_KEY");
+    if (!openaiKey) throw new Error("OPENAI_API_KEY is not configured");
 
     admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const { data: claim, error: claimError } = await admin.rpc("claim_ai_use", { p_user_id: user.id, p_kind: "fill" });
@@ -252,15 +271,8 @@ Deno.serve(async (req) => {
     }
     claimId = claim.claimId ?? null;
 
-    const images = await Promise.all(
-      photoPaths.map(async (path) => {
-        const { bytes, mediaType } = await loadOwnPhoto(supabaseAuthed, path);
-        return { type: "image", source: { type: "base64", media_type: mediaType, data: bytesToBase64(bytes) } };
-      })
-    );
-
-    const subject = images.length > 1
-      ? `${images.length} photos of the same home system's nameplate/label. They may show different parts of it (for example the model number on one and the serial number on another), so combine what is visible across all of them`
+    const subject = photoUrls.length > 1
+      ? `${photoUrls.length} photos of the same home system's nameplate/label. They may show different parts of it (for example the model number on one and the serial number on another), so combine what is visible across all of them`
       : "a photo of a home system's nameplate/label";
     const prompt = `You are reading ${subject} (e.g. water heater, HVAC unit, appliance). Extract only what is actually visible on the label. Respond with ONLY a JSON object, no other text, in this exact shape:
 {"brand": string or null, "model": string or null, "serialNumber": string or null, "manufactureDate": string or null, "category": one of ${JSON.stringify(CATEGORIES)} or null}
@@ -273,28 +285,29 @@ Rules:
 - "category" is your best guess at which listed category this system belongs to. For HVAC equipment, pick "hvac_outdoor" if it's the outdoor condenser/compressor unit (sits outside, has a large fan), or "hvac_indoor" if it's the indoor evaporator coil / air handler / furnace (sits in a closet, attic, or basement). Use null if you cannot tell.
 - If a field isn't visible or legible, use null for it. Do not guess or invent values.`;
 
-    const aiData = await callClaude(anthropicKey, {
-      model: "claude-sonnet-5",
-      max_tokens: 300,
-      messages: [
+    const aiData = await callResponses(openaiKey, {
+      model: MODEL,
+      max_output_tokens: 300,
+      input: [
         {
           role: "user",
           content: [
-            ...images,
-            { type: "text", text: prompt },
+            { type: "input_text", text: prompt },
+            ...photoUrls.map((url) => ({ type: "input_image", image_url: url })),
           ],
         },
       ],
     });
 
-    const textBlock = (aiData.content || []).find((c: { type: string }) => c.type === "text");
-    if (!textBlock) throw new Error("No response from AI");
+    logUsage("label-read", aiData);
+    const text = outputText(aiData);
+    if (!text) throw new Error("No response from AI");
 
     let parsed;
     try {
-      parsed = JSON.parse(textBlock.text);
+      parsed = JSON.parse(text);
     } catch {
-      const match = textBlock.text.match(/\{[\s\S]*\}/);
+      const match = text.match(/\{[\s\S]*\}/);
       if (!match) throw new Error("Could not parse AI response");
       parsed = JSON.parse(match[0]);
     }
@@ -309,11 +322,11 @@ Rules:
 
     let manualUrl = null;
     if (result.brand && result.model) {
-      manualUrl = await findAndStoreManual(anthropicKey, supabaseAuthed, user.id, result.brand, result.model, result.category);
+      manualUrl = await findAndStoreManual(openaiKey, supabaseAuthed, user.id, result.brand, result.model, result.category);
       // No official PDF we could download: fall back to a link to the
       // manual's page on ManualsLib (the user opens it themselves).
       if (!manualUrl) {
-        manualUrl = await findManualsLibLink(anthropicKey, result.brand, result.model, result.category);
+        manualUrl = await findManualsLibLink(openaiKey, result.brand, result.model, result.category);
       }
     }
 

@@ -15,7 +15,9 @@ export const ACCENT_YELLOW = "#F3EA6B";
 
 export const TAB_ORDER = ["home", "furniture", "systems", "tasks", "costs", "docs", "account"];
 
-export const FREE_SYSTEM_LIMIT = 10;
+// Temporarily unlimited — the database's own enforcement is lifted too (see
+// supabase/migrations/0045_free_system_limit_removed.sql). Was 10.
+export const FREE_SYSTEM_LIMIT = Number.MAX_SAFE_INTEGER;
 // Free-plan AI allowances. The real limits are enforced in the database (see
 // supabase/migrations/0031_plan_gating.sql) — these only drive the wording and
 // the "N left" counters, so keep them in sync with it.
